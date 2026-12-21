@@ -21,6 +21,12 @@ class BasePreferences(
 
     val extensionInstaller: ExtensionInstallerPreference = ExtensionInstallerPreference(context, preferenceStore)
 
+    /** Install extensions inside the app's private storage instead of the system package installer. */
+    val sandboxExtensions: Preference<Boolean> = preferenceStore.getBoolean("sandbox_extensions", true)
+
+    /** Download and install extension updates in the background. */
+    val autoUpdateExtensions: Preference<Boolean> = preferenceStore.getBoolean("auto_update_extensions", true)
+
     val shownOnboardingFlow: Preference<Boolean> = preferenceStore.getBoolean(
         Preference.appStateKey("onboarding_complete"),
         false,

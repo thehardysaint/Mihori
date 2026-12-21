@@ -488,6 +488,9 @@ object SettingsAdvancedScreen : SearchableSettings {
         val context = LocalContext.current
         val uriHandler = LocalUriHandler.current
         val extensionInstallerPref = basePreferences.extensionInstaller
+        // KMK -->
+        val sandboxExtensions by basePreferences.sandboxExtensions.collectAsState()
+        // KMK <--
         var shizukuMissing by rememberSaveable { mutableStateOf(false) }
         val trustExtension = remember { Injekt.get<TrustExtension>() }
 
@@ -517,20 +520,28 @@ object SettingsAdvancedScreen : SearchableSettings {
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.label_extensions),
             preferenceItems = persistentListOf(
+                // KMK -->
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = basePreferences.sandboxExtensions,
+                    title = stringResource(KMR.strings.pref_sandbox_extensions),
+                    subtitle = stringResource(KMR.strings.pref_sandbox_extensions_summary),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = basePreferences.autoUpdateExtensions,
+                    title = stringResource(KMR.strings.pref_auto_update_extensions),
+                    subtitle = stringResource(KMR.strings.pref_auto_update_extensions_summary),
+                    enabled = sandboxExtensions,
+                ),
+                // KMK <--
                 Preference.PreferenceItem.ListPreference(
                     preference = extensionInstallerPref,
                     entries = extensionInstallerPref.entries
-                        .filter {
-                            // TODO: allow private option in stable versions once URL handling is more fleshed out
-                            if (isReleaseBuildType) {
-                                it != BasePreferences.ExtensionInstaller.PRIVATE
-                            } else {
-                                true
-                            }
-                        }
                         .associateWith { stringResource(it.titleRes) }
                         .toImmutableMap(),
                     title = stringResource(MR.strings.ext_installer_pref),
+                    // KMK -->
+                    enabled = !sandboxExtensions,
+                    // KMK <--
                     onValueChanged = {
                         if (it == BasePreferences.ExtensionInstaller.SHIZUKU &&
                             !context.isShizukuInstalled

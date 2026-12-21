@@ -244,4 +244,25 @@
     <string name="pref_discord_show_download_button_summary">Displays a button to download the app</string>
     <string name="pref_discord_show_discord_button">Show Discord Button</string>
     <string name="pref_discord_show_discord_button_summary">Displays a button to join the Discord server</string>
+
+    <!-- Startup & app icon -->
+    <string name="pref_category_startup">Startup</string>
+    <string name="pref_startup_background">Launch background</string>
+    <string name="pref_startup_background_summary">Background color of the launch animation</string>
+    <string name="pref_startup_color_mihori_black">Mihori Black</string>
+    <string name="pref_startup_color_midnight">Midnight Blue</string>
+    <string name="pref_startup_color_purple">Deep Purple</string>
+    <string name="pref_startup_color_red">Ember Red</string>
+    <string name="pref_startup_color_pure_black">Pure Black</string>
+    <string name="pref_startup_color_graphite">Graphite</string>
+    <string name="pref_app_icon">App icon</string>
+    <string name="pref_app_icon_summary">Choose the launcher icon. Some launchers apply it after a restart.</string>
+    <string name="app_icon_default">Mihori</string>
+    <string name="app_icon_dark">Mihori Dark</string>
+
+    <!-- Extensions -->
+    <string name="pref_sandbox_extensions">Sandbox extensions</string>
+    <string name="pref_sandbox_extensions_summary">Install extensions inside Mihori\'s private storage. They stay invisible to other apps and need no system install permission.</string>
+    <string name="pref_auto_update_extensions">Automatic extension updates</string>
+    <string name="pref_auto_update_extensions_summary">Check trusted repositories in the background and install updates for extensions you already have.</string>
 </resources>

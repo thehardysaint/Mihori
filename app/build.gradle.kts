@@ -30,8 +30,8 @@ android {
     defaultConfig {
         applicationId = "app.mihori"
 
-        versionCode = 82
-        versionName = "1.14.2"
+        versionCode = 100
+        versionName = "1.0.0"
 
         buildConfigField("String", "COMMIT_COUNT", "\"${getLatestCommitCount()}\"")
         buildConfigField("String", "COMMIT_SHA", "\"${getLatestCommitSha()}\"")
@@ -356,4 +356,17 @@ androidComponents {
         // Layout Inspector's Compose tree
         it.packaging.resources.excludes.add("META-INF/*.version")
     }
+
+    // KMK -->
+    // Predictable release artifact names, e.g. Mihori-arm64-v8a-v1.0.0.apk
+    onVariants { variant ->
+        variant.outputs.forEach { output ->
+            val abi = output.filters
+                .find { it.filterType == com.android.build.api.variant.FilterConfiguration.FilterType.ABI }
+                ?.identifier
+            val suffix = if (abi != null) "-$abi" else "-universal"
+            output.outputFileName.set("Mihori$suffix-v${output.versionName.orNull ?: "1.0.0"}.apk")
+        }
+    }
+    // KMK <--
 }

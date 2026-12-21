@@ -2,6 +2,7 @@ package eu.kanade.domain.ui
 
 import androidx.compose.material3.FabPosition
 import com.materialkolor.PaletteStyle
+import eu.kanade.domain.ui.model.AppIcon
 import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.domain.ui.model.TabletUiMode
 import eu.kanade.domain.ui.model.ThemeMode
@@ -35,6 +36,12 @@ class UiPreferences(
     val themeCoverBasedStyle: Preference<PaletteStyle> = preferenceStore.getEnum("pref_theme_cover_based_style_key", PaletteStyle.Vibrant)
 
     val preloadLibraryColor: Preference<Boolean> = preferenceStore.getBoolean("pref_preload_library_color_key", true)
+
+    /** Background of the in-app launch animation. Defaults to Mihori's dark identity. */
+    val splashColor: Preference<Int> = preferenceStore.getInt("pref_splash_color", 0xFF0F0F10.toInt())
+
+    /** Launcher icon variant, matching an activity-alias in the manifest. */
+    val appIcon: Preference<String> = preferenceStore.getString("pref_app_icon", AppIcon.DEFAULT.id)
     // KMK <--
 
     val relativeTime: Preference<Boolean> = preferenceStore.getBoolean("relative_time_v2", true)

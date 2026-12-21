@@ -15,6 +15,8 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import com.materialkolor.PaletteStyle
 import eu.kanade.core.preference.asState
 import eu.kanade.domain.ui.UiPreferences
+import eu.kanade.domain.ui.model.AppIcon
+import eu.kanade.domain.ui.model.AppIconManager
 import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.domain.ui.model.TabletUiMode
 import eu.kanade.domain.ui.model.ThemeMode
@@ -52,6 +54,7 @@ object SettingsAppearanceScreen : SearchableSettings {
         return listOf(
             getThemeGroup(uiPreferences = uiPreferences),
             // KMK -->
+            getStartupGroup(uiPreferences = uiPreferences),
             getMangaInfoThemeGroup(uiPreferences = uiPreferences),
             // KMK <--
             getDisplayGroup(uiPreferences = uiPreferences),
@@ -155,6 +158,47 @@ object SettingsAppearanceScreen : SearchableSettings {
     }
 
     // KMK -->
+    @Composable
+    private fun getStartupGroup(
+        uiPreferences: UiPreferences,
+    ): Preference.PreferenceGroup {
+        val context = LocalContext.current
+
+        return Preference.PreferenceGroup(
+            title = stringResource(KMR.strings.pref_category_startup),
+            preferenceItems = persistentListOf(
+                Preference.PreferenceItem.ListPreference(
+                    preference = uiPreferences.splashColor,
+                    entries = StartupColors
+                        .associate { it.first to stringResource(it.second) }
+                        .toImmutableMap(),
+                    title = stringResource(KMR.strings.pref_startup_background),
+                    subtitle = stringResource(KMR.strings.pref_startup_background_summary),
+                ),
+                Preference.PreferenceItem.ListPreference(
+                    preference = uiPreferences.appIcon,
+                    entries = AppIcon.entries
+                        .associate {
+                            it.id to stringResource(
+                                when (it) {
+                                    AppIcon.DEFAULT -> KMR.strings.app_icon_default
+                                    AppIcon.DARK -> KMR.strings.app_icon_dark
+                                },
+                            )
+                        }
+                        .toImmutableMap(),
+                    title = stringResource(KMR.strings.pref_app_icon),
+                    subtitle = stringResource(KMR.strings.pref_app_icon_summary),
+                    onValueChanged = {
+                        AppIconManager.apply(context, AppIcon.fromId(it))
+                        context.toast(MR.strings.requires_app_restart)
+                        true
+                    },
+                ),
+            ),
+        )
+    }
+
     @Composable
     private fun getMangaInfoThemeGroup(
         uiPreferences: UiPreferences,
@@ -348,6 +392,15 @@ object SettingsAppearanceScreen : SearchableSettings {
     }
     // SY <--
 }
+
+private val StartupColors = listOf(
+    0xFF0F0F10.toInt() to KMR.strings.pref_startup_color_mihori_black,
+    0xFF0A1B2A.toInt() to KMR.strings.pref_startup_color_midnight,
+    0xFF140A1F.toInt() to KMR.strings.pref_startup_color_purple,
+    0xFF1A0A0A.toInt() to KMR.strings.pref_startup_color_red,
+    0xFF000000.toInt() to KMR.strings.pref_startup_color_pure_black,
+    0xFF1C1C1E.toInt() to KMR.strings.pref_startup_color_graphite,
+)
 
 private val DateFormats = listOf(
     "", // Default

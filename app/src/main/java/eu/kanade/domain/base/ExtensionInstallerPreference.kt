@@ -16,6 +16,10 @@ class ExtensionInstallerPreference(
 
     private val basePref = preferenceStore.getEnum(key(), defaultValue())
 
+    // KMK -->
+    private val sandboxExtensions = preferenceStore.getBoolean("sandbox_extensions", true)
+    // KMK <--
+
     override fun key() = "extension_installer"
 
     val entries get() = ExtensionInstaller.entries.run {
@@ -26,7 +30,9 @@ class ExtensionInstallerPreference(
         }
     }
 
-    override fun defaultValue() = if (context.hasMiuiPackageInstaller) {
+    override fun defaultValue() = if (sandboxExtensions.get()) {
+        ExtensionInstaller.PRIVATE
+    } else if (context.hasMiuiPackageInstaller) {
         ExtensionInstaller.LEGACY
     } else {
         ExtensionInstaller.PACKAGEINSTALLER
@@ -46,6 +52,10 @@ class ExtensionInstallerPreference(
     }
 
     override fun get(): ExtensionInstaller {
+        // KMK -->
+        // Sandboxed installs are the default; the installer choice only matters when they're off.
+        if (sandboxExtensions.get()) return ExtensionInstaller.PRIVATE
+        // KMK <--
         val value = basePref.get()
         val checkedValue = check(value)
         if (value != checkedValue) {
