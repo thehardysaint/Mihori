@@ -265,4 +265,33 @@
     <string name="pref_sandbox_extensions_summary">Install extensions inside Mihori\'s private storage. They stay invisible to other apps and need no system install permission.</string>
     <string name="pref_auto_update_extensions">Automatic extension updates</string>
     <string name="pref_auto_update_extensions_summary">Check trusted repositories in the background and install updates for extensions you already have.</string>
+
+    <!-- Support & diagnostics -->
+    <string name="pref_category_support">Support &amp; Diagnostics</string>
+    <string name="pref_support_summary">Report a problem and share diagnostic information</string>
+    <string name="diagnostics_intro">Describe the problem and review the technical information below before sending. Nothing leaves your device until you press Send.</string>
+    <string name="diagnostics_title">Title</string>
+    <string name="diagnostics_description">What happened?</string>
+    <string name="diagnostics_category">Category</string>
+    <string name="diagnostics_include_logs">Include recent error logs</string>
+    <string name="diagnostics_preview">Diagnostic data</string>
+    <string name="diagnostics_show">Show</string>
+    <string name="diagnostics_hide">Hide</string>
+    <string name="diagnostics_no_data">No diagnostic data collected yet.</string>
+    <string name="diagnostics_consent">I reviewed this report and agree to send it, including the technical information above, to the Mihori issue tracker.</string>
+    <string name="diagnostics_submit">Send report</string>
+    <string name="diagnostics_sending">Sending…</string>
+    <string name="diagnostics_success">Report sent</string>
+    <string name="diagnostics_report_id">Report ID: %s</string>
+    <string name="diagnostics_submitted_at">Submitted: %s</string>
+    <string name="diagnostics_error">Could not send the report: %s</string>
+    <string name="diagnostics_not_configured">This build has no submission token configured, so reports can\'t be sent. A maintainer build with -PdiagnosticsGithubToken=… is required.</string>
+    <string name="diagnostics_category_crash">Crash</string>
+    <string name="diagnostics_category_performance">Performance</string>
+    <string name="diagnostics_category_source">Manga source</string>
+    <string name="diagnostics_category_download">Download</string>
+    <string name="diagnostics_category_tracking">Tracking</string>
+    <string name="diagnostics_category_extension">Extension</string>
+    <string name="diagnostics_category_reading">Reading</string>
+    <string name="diagnostics_category_other">Other</string>
 </resources>

@@ -38,6 +38,10 @@ android {
         buildConfigField("String", "BUILD_TIME", "\"${getBuildTime(useLatestCommitTime = false)}\"")
         buildConfigField("boolean", "TELEMETRY_INCLUDED", "${Config.includeTelemetry}")
         buildConfigField("boolean", "UPDATER_ENABLED", "${Config.enableUpdater}")
+        // KMK -->
+        // Never commit this token; pass it as -PdiagnosticsGithubToken=... for a build that can submit reports.
+        buildConfigField("String", "DIAGNOSTICS_GITHUB_TOKEN", "\"${findProperty("diagnosticsGithubToken") ?: ""}\"")
+        // KMK <--
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

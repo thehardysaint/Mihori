@@ -31,6 +31,10 @@ class GlobalExceptionHandler private constructor(
 
     override fun uncaughtException(thread: Thread, exception: Throwable) {
         logcat(priority = LogPriority.ERROR, throwable = exception)
+        // KMK -->
+        // Keep the last crash so a diagnostic report can attach it.
+        CrashStore.save(applicationContext, exception)
+        // KMK <--
         launchActivity(applicationContext, activityToBeLaunched, exception)
         defaultHandler.uncaughtException(thread, exception)
     }
