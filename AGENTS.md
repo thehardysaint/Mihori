@@ -1,6 +1,6 @@
-# Komikku – AI Agent Guide
+# Mihori – AI Agent Guide
 
-Komikku is an Android manga reader (min SDK 26, target SDK 36, JVM target 17 / Kotlin) forked from **Mihon** + **TachiyomiSY**. `applicationId`: `app.komikku` (debug: `app.komikku.dev`).
+Mihori is an Android manga reader (min SDK 26, target SDK 36, JVM target 17 / Kotlin) forked from **Mihon** + **TachiyomiSY**. `applicationId`: `app.mihori` (debug: `app.mihori.dev`).
 
 Features: configurable reader, downloads/offline reading, trackers (MyAnimeList, AniList, Kitsu, MangaUpdates, Bangumi, Kavita, Komga, MangaDex, Shikimori, Suwayomi), recommendations, metadata editing, library categories/tags/filters, multi-source browsing and feed tabs.
 
@@ -10,7 +10,7 @@ Features: configurable reader, downloads/offline reading, trackers (MyAnimeList,
 |----------|-------------|---------|
 | Mihon | none (base code) | `MR` (`i18n/`) |
 | TachiyomiSY | `// SY -->` … `// SY <--` (legacy `// EXH` blocks also come from SY) | `SYMR` (`i18n-sy/`) |
-| **Komikku** (this repo) | `// KMK -->` … `// KMK <--` | `KMR` (`i18n-kmk/`) |
+| **Mihori** (this repo) | `// KMK -->` … `// KMK <--` | `KMR` (`i18n-kmk/`) |
 
 ---
 
@@ -32,7 +32,7 @@ To open a pull request and handle its reviews and CI, use the `pull-request` ski
 
 ### Fork markers
 
-Every Komikku addition or modification to existing code **must** be wrapped:
+Every Mihori addition or modification to existing code **must** be wrapped:
 
 ```kotlin
 // KMK -->
@@ -48,7 +48,7 @@ Every Komikku addition or modification to existing code **must** be wrapped:
 
 | String kind | Module | Resource class | Base folder only |
 |-------------|--------|----------------|------------------|
-| **Komikku-only** (new features, KMK UI, library-update errors, WebDAV, Discord, etc.) | `i18n-kmk/` | **`KMR`** | `i18n-kmk/src/commonMain/moko-resources/base/` |
+| **Mihori-only** (new features, KMK UI, library-update errors, WebDAV, Discord, etc.) | `i18n-kmk/` | **`KMR`** | `i18n-kmk/src/commonMain/moko-resources/base/` |
 | Mihon upstream | `i18n/` | `MR` | `i18n/src/commonMain/moko-resources/base/` |
 | TachiyomiSY upstream | `i18n-sy/` | `SYMR` | `i18n-sy/src/commonMain/moko-resources/base/` |
 
@@ -56,9 +56,9 @@ Every Komikku addition or modification to existing code **must** be wrapped:
 
 - **All new strings go to `i18n-kmk/`** (`import tachiyomi.i18n.kmk.KMR`). `MR` / `SYMR` are upstream-owned; reuse existing entries, but only add or change them when syncing upstream.
 - **Never** edit non-`base` locale `strings.xml` or `plurals.xml` files in `i18n-kmk/`, `i18n/`, or `i18n-sy/` — [Weblate](https://hosted.weblate.org/engage/komikku-app/) owns translations.
-- Inside a `// KMK` block or for Komikku-only behavior, default to **`KMR`** even if nearby code imports `MR`.
+- Inside a `// KMK` block or for Mihori-only behavior, default to **`KMR`** even if nearby code imports `MR`.
 
-**Examples (→ `i18n-kmk`, not `i18n`):** library update error UI, sync-before-update messages, WebDAV/Discord settings, updater notifications, `mihon/feature/*` Komikku screens.
+**Examples (→ `i18n-kmk`, not `i18n`):** library update error UI, sync-before-update messages, WebDAV/Discord settings, updater notifications, `mihon/feature/*` Mihori screens.
 
 **Self-check before finishing:** `git diff` must not add new `<string name="…">` or `<plurals name="…">` entries under non-`base` locales in `i18n-kmk/src/`, `i18n/src/`, or `i18n-sy/src/`.
 
@@ -140,7 +140,7 @@ Package roots: `eu.kanade.tachiyomi.*` (legacy UI), `tachiyomi.*` (domain/data),
 
 **Images** – Coil 3 (`coil3.*`, `context.imageLoader`), configured in `App.kt`. No Glide/Picasso.
 
-**Logging** – Komikku code: `xLogE()` / `xLog()` from `exh.log`. Mihon code: `logcat { }` from `tachiyomi.core.common.util.system`. Avoid raw `android.util.Log`.
+**Logging** – Mihori code: `xLogE()` / `xLog()` from `exh.log`. Mihon code: `logcat { }` from `tachiyomi.core.common.util.system`. Avoid raw `android.util.Log`.
 
 ---
 
@@ -152,7 +152,7 @@ Package roots: `eu.kanade.tachiyomi.*` (legacy UI), `tachiyomi.*` (domain/data),
 
 ---
 
-## Adding a Komikku feature
+## Adding a Mihori feature
 
 1. **Interactor:** `domain/src/main/java/tachiyomi/domain/<area>/interactor/MyFeature.kt`
 2. **DI:** `addFactory { MyFeature(get()) }` in `KMKDomainModule.kt` (or inside a `// KMK` block in `DomainModule.kt`)
@@ -168,7 +168,7 @@ Reference: `domain/src/main/java/tachiyomi/domain/category/interactor/HideCatego
 
 Build types (`applicationIdSuffix`): `debug` (`.dev`), `release`, `releaseTest` (`.rt`), `foss` (`.foss`), `preview` (`.beta`, CI default), `benchmark` (`.benchmark`).
 
-`preview` is Komikku's Beta channel, and the same build type upstream calls `nightly` (mihon renamed its `preview` to `nightly` in mihonapp/mihon#3760). Komikku keeps the name `preview`: CI and komikku-app/komikku-preview build it with `assemblePreview`, so when picking upstream code, read `nightly` / `isNightlyBuildType` as `preview` / `isPreviewBuildType`.
+`preview` is Mihori's Beta channel, and the same build type upstream calls `nightly` (mihon renamed its `preview` to `nightly` in mihonapp/mihon#3760). Mihori keeps the name `preview`: CI and komikku-app/komikku-preview build it with `assemblePreview`, so when picking upstream code, read `nightly` / `isNightlyBuildType` as `preview` / `isPreviewBuildType`.
 
 Gradle `-P` flags (`gradle/build-logic/src/main/kotlin/mihon/gradle/BuildConfig.kt`):
 
@@ -236,13 +236,13 @@ Gradle `-P` flags (`gradle/build-logic/src/main/kotlin/mihon/gradle/BuildConfig.
 
 Rules, commands and the porting guide: `.claude/skills/cherrypick-log/README.md`.
 
-To pick an upstream commit, use the `cherry-pick` skill (`.claude/skills/cherry-pick/SKILL.md`): it checks prerequisites and what the pick could break in Komikku (extensions, database migrations, backups, preferences), adapts it (KMK markers, migration numbers, strings), marks its row `O` in the same commit and verifies the result. It then reviews each pick with the built-in `code-review` skill (without `--fix`), fixes what is worth fixing without committing, and asks whether to fold the fixes into the pick or commit them separately.
+To pick an upstream commit, use the `cherry-pick` skill (`.claude/skills/cherry-pick/SKILL.md`): it checks prerequisites and what the pick could break in Mihori (extensions, database migrations, backups, preferences), adapts it (KMK markers, migration numbers, strings), marks its row `O` in the same commit and verifies the result. It then reviews each pick with the built-in `code-review` skill (without `--fix`), fixes what is worth fixing without committing, and asks whether to fold the fixes into the pick or commit them separately.
 
 ---
 
 ## Known issues
 
-`ISSUES.md` (repo root) lists problems in Komikku's code that are known but not fixed yet: where each one is, how to hit it, what a fix looks like, and whether upstream has fixed it.
+`ISSUES.md` (repo root) lists problems in Mihori's code that are known but not fixed yet: where each one is, how to hit it, what a fix looks like, and whether upstream has fixed it.
 
 - Check it before working on an area it names, and fix an entry there when the work allows it.
 - Delete an entry in the same commit that fixes it.

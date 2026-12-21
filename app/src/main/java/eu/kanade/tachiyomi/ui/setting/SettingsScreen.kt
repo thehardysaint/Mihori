@@ -91,7 +91,7 @@ class SettingsScreen(
         data object DataAndStorage : Destination(1)
         data object Tracking : Destination(2)
         // KMK -->
-        // Komikku destinations start at 100 to stay clear of ids upstream adds.
+        // Mihori destinations start at 100 to stay clear of ids upstream adds.
         data object Mangadex : Destination(100)
         // KMK <--
     }

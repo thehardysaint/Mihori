@@ -96,7 +96,7 @@ open class SourceFeedScreenModel(
     var source = sourceManager.getOrStub(sourceId)
 
     // KMK -->
-    // Komikku's MangaDex, which the follows need, not the extension's own source kept when building it failed
+    // Mihori's MangaDex, which the follows need, not the extension's own source kept when building it failed
     val sourceIsMangaDex get() = source.getMainSource<MangaDex>() != null
     // KMK <--
 

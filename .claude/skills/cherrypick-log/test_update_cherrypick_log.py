@@ -1017,7 +1017,7 @@ class VersionsPresentTest(unittest.TestCase):
         # Its row is X: the dependency won't come, and the review can mark the bump done.
         verdict = self.verdict(files, {"io.coil-kt.coil3:coil-gif": [("3.5.0", self.REF)]}, added, rows={adder: "X"})
         self.assertEqual(verdict, ("?", f"versions: missing here: {self.COIL} (added by {adder[:10]}, X)"))
-        # In the target's history: Komikku had it and removed it. No row: added before `since`.
+        # In the target's history: Mihori had it and removed it. No row: added before `since`.
         verdict = self.verdict(files, {"io.coil-kt.coil3:coil-gif": [("3.5.0", self.REF)]}, added, reachable={adder})
         self.assertEqual(verdict, ("?", f"versions: missing here: {self.COIL} (added by {adder[:10]}, picked)"))
         verdict = self.verdict(files, {"io.coil-kt.coil3:coil-gif": [("3.5.0", self.REF)]}, added)

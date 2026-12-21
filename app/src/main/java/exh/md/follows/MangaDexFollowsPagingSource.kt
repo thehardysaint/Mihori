@@ -18,8 +18,8 @@ class MangaDexFollowsPagingSource(
 
     override suspend fun requestNextPage(currentPage: Int): MangasPage {
         // KMK -->
-        // Komikku's MangaDex, or a failed page: a restored screen gets a stub when the sources haven't loaded yet,
-        // and the extension's own source when building Komikku's failed. Casting it crashed the app.
+        // Mihori's MangaDex, or a failed page: a restored screen gets a stub when the sources haven't loaded yet,
+        // and the extension's own source when building Mihori's failed. Casting it crashed the app.
         val mangadex = source.getMainSource<MangaDex>() ?: throw SourceNotInstalledException()
         // KMK <--
         return mangadex.fetchFollows(currentPage)

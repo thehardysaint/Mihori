@@ -1,6 +1,6 @@
 # Known issues
 
-Problems found in Komikku's code that are known but not fixed yet, usually because they are rare, minor or need a bigger change than the work that found them. Each entry says where the problem is, how to hit it, what a fix looks like, and whether upstream (mihon / TachiyomiSY) has fixed it.
+Problems found in Mihori's code that are known but not fixed yet, usually because they are rare, minor or need a bigger change than the work that found them. Each entry says where the problem is, how to hit it, what a fix looks like, and whether upstream (mihon / TachiyomiSY) has fixed it.
 
 When you fix an entry, delete it in the same commit. When you find a problem you won't fix now, add it here instead of leaving it in a review or a commit message. Keep each entry self-contained: name files and functions rather than line numbers, which go stale. Entries are grouped by area (downloads, WebView, Cloudflare): add a new one next to the entries it relates to, the same file or class first, and only at the end when it relates to none.
 
@@ -17,13 +17,13 @@ Severity: **race** = only under a thread-timing window, **minor** = small user i
 - **Fix:** in `addChapter`, before creating a `SourceDirectory`, reuse an existing one whose `dir.uri` matches the folder `provider.findSourceDir(source)` returned, or register the new one for every source id with the same folder name.
 - **Upstream:** not fixed; mihon/main and SY master have the same `addChapter`.
 
-## Komikku's WebView renderer-crash handlers log with `logcat`, not `xLogE`
+## Mihori's WebView renderer-crash handlers log with `logcat`, not `xLogE`
 
 - **Severity:** convention
-- **Where:** `onRenderProcessGone` in `app/src/main/java/eu/kanade/presentation/webview/EhLoginWebViewScreen.kt` (inside a `// KMK` block) and in `app/src/main/java/eu/kanade/tachiyomi/ui/setting/connections/DiscordLoginScreen.kt` (a Komikku-only file). Both were added by `d67b3b39b5` when picking mihon `649fc83ffa`, which only had the handlers in `WebViewScreenContent` and `CloudflareInterceptor`.
-- **What happens:** nothing user-visible; `AGENTS.md` says "Logging – Komikku code: `xLogE()` / `xLog()` from `exh.log`. Mihon code: `logcat { }`".
+- **Where:** `onRenderProcessGone` in `app/src/main/java/eu/kanade/presentation/webview/EhLoginWebViewScreen.kt` (inside a `// KMK` block) and in `app/src/main/java/eu/kanade/tachiyomi/ui/setting/connections/DiscordLoginScreen.kt` (a Mihori-only file). Both were added by `d67b3b39b5` when picking mihon `649fc83ffa`, which only had the handlers in `WebViewScreenContent` and `CloudflareInterceptor`.
+- **What happens:** nothing user-visible; `AGENTS.md` says "Logging – Mihori code: `xLogE()` / `xLog()` from `exh.log`. Mihon code: `logcat { }`".
 - **Fix:** use `xLogE(...)` in both handlers. `DiscordLoginScreen` uses `logcat` elsewhere too (it came from Anikku), so switch those at the same time or leave the file consistent and note why.
-- **Upstream:** not applicable (Komikku's own code). SY's `EhLoginWebViewScreen` has no renderer-crash handler.
+- **Upstream:** not applicable (Mihori's own code). SY's `EhLoginWebViewScreen` has no renderer-crash handler.
 
 ## The WebView screen never destroys the WebViews of popup windows
 
@@ -45,10 +45,10 @@ Severity: **race** = only under a thread-timing window, **minor** = small user i
 
 - **Severity:** minor (only the cherry-pick log tooling; needs an SY copy whose only difference is an app name in code)
 - **Where:** `APP_NAME_RE` and its use in `diff_lines`, in `.claude/skills/cherrypick-log/update_cherrypick_log.py`.
-- **What happens:** `diff_lines` replaces Mihon, Tachiyomi, TachiyomiSY and Komikku with one placeholder on every changed line, so that strings such as "… stored in Mihon" match their SY copy. It also does so in code, and the pattern has no word boundary at the end, so `MihonSettings` and `TachiyomiSettings` compare as the same identifier. `copy_check` can then find no difference between an SY copy and its mihon original that differ only in such a name, and the SY row becomes `O` without review. The README says the names count as one only in strings.
+- **What happens:** `diff_lines` replaces Mihon, Tachiyomi, TachiyomiSY and Mihori with one placeholder on every changed line, so that strings such as "… stored in Mihon" match their SY copy. It also does so in code, and the pattern has no word boundary at the end, so `MihonSettings` and `TachiyomiSettings` compare as the same identifier. `copy_check` can then find no difference between an SY copy and its mihon original that differ only in such a name, and the SY row becomes `O` without review. The README says the names count as one only in strings.
 - **How to hit it:** an SY copy of a mihon commit that keeps a `Tachiyomi…` class or function where mihon renamed it to `Mihon…`, with no other difference. `update` marks the SY row `O` once master has the mihon commit.
 - **Fix:** replace the names only in user-facing text: in string resources (`i18n*/**/strings.xml`, `plurals.xml`) and inside string literals of code lines, leaving identifiers alone.
-- **Upstream:** not applicable (Komikku's own tooling).
+- **Upstream:** not applicable (Mihori's own tooling).
 
 ## The cherry-pick log's `update` can overwrite a `mark` made while it runs
 
@@ -57,7 +57,7 @@ Severity: **race** = only under a thread-timing window, **minor** = small user i
 - **What happens:** `cmd_update` reads the log's rows at the start, spends seconds to minutes fetching and detecting, then rewrites the whole file from that snapshot. A `mark` (or another `update`) that writes the file in between is lost: its status and note disappear with no warning. Two agents working in the same checkout hit this: one `update` rewrote the log while another session amended the commit holding it, dropping 576 rows' statuses and notes until the file was restored from git.
 - **How to hit it:** start `update` (with a fetch, so it runs long), and run `mark <hash> --note …` from another shell before it finishes. The note is gone afterwards.
 - **Fix:** take an exclusive lock (`fcntl.flock` on a lock file next to the log) around read-modify-write in both commands, or have `cmd_update` re-read the file just before writing and refuse (or merge Status and Notes) when it changed since the start.
-- **Upstream:** not applicable (Komikku's own tooling).
+- **Upstream:** not applicable (Mihori's own tooling).
 
 ## The cherry-pick log's `added_by` can't find a library declared with `group =` and `name =`
 
@@ -66,7 +66,7 @@ Severity: **race** = only under a thread-timing window, **minor** = small user i
 - **What happens:** `added_by` finds the upstream commit that first added a missing dependency by searching for `group:artifact` as a whole name. A catalog line written as `x = { group = "g", name = "a", version.ref = "v" }` never contains `g:a`, so the search finds nothing (or only an older build-script line), and Details say ``added by: not found`` instead of naming the commit and its status. `catalog_entries` itself reads that form fine, so the dependency is still reported missing.
 - **How to hit it:** an upstream commit adds a library in the `group =` / `name =` form, and a later Renovate bump of it, co-authored by a person, is missing here.
 - **Fix:** also search with a pattern that matches both fields on one line, such as `group *= *"g".*name *= *"a"` (and the reverse order), and take the oldest commit either search finds.
-- **Upstream:** not applicable (Komikku's own tooling).
+- **Upstream:** not applicable (Mihori's own tooling).
 
 ## `sync_log_rows.py` can put the rows a pick touched in the wrong order
 
@@ -75,7 +75,7 @@ Severity: **race** = only under a thread-timing window, **minor** = small user i
 - **What happens:** `place` moves each row the pick touched to just above the next row that follows it in the order `update` computed, and leaves every other row where it was. When that `update` also moved rows the pick didn't touch (for example the SY-only commits that follow an SY copy which a pick detached from its mihon original), the untouched rows keep their old order, which can disagree with the computed one. The touched rows are then placed against neighbors in that old order, and two of them can end up swapped: with rows `a, b, c, d`, touched rows `a, b` and computed order `a, d, b, c`, the result is `b, c, a, d`.
 - **How to hit it:** pick a commit whose `mark` changes a row that anchors other rows (an SY copy whose mihon original becomes `O`), so that `update --no-fetch` moves rows the pick didn't touch, then run `sync_log_rows.py`.
 - **Fix:** keep the touched rows in their computed order among themselves: place them as one sequence, each relative to the nearest untouched row that keeps its relative position in both orders, or also move the untouched rows `update` moved because of the touched ones.
-- **Upstream:** not applicable (Komikku's own tooling).
+- **Upstream:** not applicable (Mihori's own tooling).
 
 ## What's new from the just-updated dialog is lost if the activity is recreated during the lookup
 
@@ -85,17 +85,17 @@ Severity: **race** = only under a thread-timing window, **minor** = small user i
 - **How to hit it:** update the app, tap "What's new" in the just-updated dialog and rotate the device before the screen opens.
 - **Don't just save `isCheckingWhatsNew`:** making it `rememberSaveable` (suggested in review of komikku-app/komikku#2051) is worse than the bug. `Migrator.scope` is an app-wide `CoroutineScope(Dispatchers.IO + Job())`, so the lookup outlives the activity, and its `onFinish` clears the `isCheckingWhatsNew` state of the composition that started it. The recreated activity restores its own copy as `true`, and nothing ever sets that copy back to `false`. `CheckForUpdates` waits on that flag (`isShowingWhatsNew`) before pushing a pending update, so the update screen would never show while the app process lives, instead of showing too early.
 - **Fix:** run the lookup in the composition (`rememberCoroutineScope`) or keep its result in saved state (as `CheckForUpdates` does with `pendingUpdate`), and push `WhatsNewScreen` from the current navigator.
-- **Upstream:** not applicable (the What's new flow is Komikku's own).
+- **Upstream:** not applicable (the What's new flow is Mihori's own).
 
 ## A replaced or cancelled app update download keeps writing to `update.apk`
 
 - **Severity:** race (needs a download replaced while it runs, then a network error in the old one)
-- **Where:** `downloadFileWithResume` in `core/common/src/main/kotlin/eu/kanade/tachiyomi/network/NetworkHelper.kt` (Komikku's `5a893927a3`), called from `downloadApk` in `app/src/main/java/eu/kanade/tachiyomi/data/updater/AppUpdateDownloadJob.kt`.
+- **Where:** `downloadFileWithResume` in `core/common/src/main/kotlin/eu/kanade/tachiyomi/network/NetworkHelper.kt` (Mihori's `5a893927a3`), called from `downloadApk` in `app/src/main/java/eu/kanade/tachiyomi/data/updater/AppUpdateDownloadJob.kt`.
 - **What happens:** the function is blocking code: it never checks whether its worker was cancelled, never cancels the OkHttp call, and `exponentialBackoff` sleeps the thread. When WorkManager cancels the worker (`AppUpdateDownloadJob.stop`, `cancelScheduled`, or `start` replacing it with `ExistingWorkPolicy.REPLACE`), the old download keeps running until its stream ends or it runs out of retries. Each retry reopens `outputFile` by path and resumes from its length. If the new worker downloads another URL, it has deleted `update.apk` and started the new APK there, so the old worker appends bytes of the old release at the new file's length and the install fails as an invalid package. A replacement of the same URL writes the same bytes at the same offsets, which is harmless.
 - **How to hit it:** while an auto-download of a stable release runs, tap Download in What's coming (a preview APK). Lose the network briefly so the old download fails and retries before the new one finishes.
 - **Fix:** make the loop cancellable: pass the worker's `isStopped` (or make the function `suspend` and use `ensureActive`), check it between reads and before each retry, and cancel the call when it is set. Or download each URL to its own temporary file and rename it to `update.apk` when complete.
 - **Not fixed in komikku-app/komikku's feat/app-update:** the trigger is rare and the fix changes the shared network helper in `core/common`, which is beyond that branch's update-check changes.
-- **Upstream:** not applicable (Komikku's own resume download; mihon and SY download the update without it).
+- **Upstream:** not applicable (Mihori's own resume download; mihon and SY download the update without it).
 
 ## A resumed app update download is corrupted when the server ignores `Range`
 
@@ -105,7 +105,7 @@ Severity: **race** = only under a thread-timing window, **minor** = small user i
 - **How to hit it:** interrupt an app update download, then resume it through a proxy or mirror that strips `Range` or answers 200.
 - **Fix:** write from the offset only for a 206. For a 200 with `downloadedBytes > 0`, truncate the file (`setLength(0)`) and write from 0.
 - **Not fixed in komikku-app/komikku's feat/app-update:** unlikely with GitHub, and the small fix belongs with the cancellation fix above in the shared helper.
-- **Upstream:** not applicable (Komikku's own resume download).
+- **Upstream:** not applicable (Mihori's own resume download).
 
 ## Kavita and Suwayomi source IDs are computed in two places
 
@@ -159,4 +159,4 @@ Severity: **race** = only under a thread-timing window, **minor** = small user i
   - Removals: on device 1, remove X and don't sync, while device 2 still has X in its library. Update both and sync: X is back in device 1's library.
   - Page opens: on device 1, add X and don't sync. On device 2, still on v1.14.1, open X's page without adding it, then sync (or sync later from v1.14.2, which no longer stamps opens but still sends the old stamp). Update device 1 and sync: X leaves its library.
 - **Fix:** none from stored data, which doesn't record the migration time or tell a page open from a removal, and the sync file doesn't record which build wrote a time either. Only times stamped before migration 49 runs on every syncing device are affected: since then the trigger stamps the time of each add and removal, a migration included.
-- **Upstream:** not applicable; `favorite_modified_at` sync is Komikku's.
+- **Upstream:** not applicable; `favorite_modified_at` sync is Mihori's.

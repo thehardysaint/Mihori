@@ -35,7 +35,7 @@ class MangaDexFollowsPagingSourceTest {
     }
 
     @Test
-    fun `Komikku's MangaDex gives its follows`() = runBlocking {
+    fun `Mihori's MangaDex gives its follows`() = runBlocking {
         val page = MangasPage(emptyList(), hasNextPage = false)
         val mangaDex = mockk<MangaDex> { coEvery { fetchFollows(1) } returns page }
 
@@ -43,8 +43,8 @@ class MangaDexFollowsPagingSourceTest {
     }
 
     @Test
-    fun `a source that isn't Komikku's MangaDex fails the page instead of crashing`() {
-        // A stub while the sources load, or the extension's own source when building Komikku's MangaDex failed
+    fun `a source that isn't Mihori's MangaDex fails the page instead of crashing`() {
+        // A stub while the sources load, or the extension's own source when building Mihori's MangaDex failed
         val source = mockk<Source>()
 
         shouldThrow<SourceNotInstalledException> {

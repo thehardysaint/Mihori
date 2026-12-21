@@ -1,6 +1,6 @@
 ---
 name: pull-request
-description: Open a pull request for the current Komikku feature branch, or take over an open one, and see it through review. Asks whether to open one PR for the whole branch or one PR per commit, shipping a chain one PR at a time. Checks the branch, the numbered files other open PRs take and the PRs it supersedes, verifies the build, writes a friendly title and the description, pushes, opens the PR and turns on Auto-fix. Handles every review comment by fixing it, rejecting it with evidence or logging it in ISSUES.md, asking where each fix goes, and in a chain hands older problems and the next PR to new sessions. Replies on each thread and resolves it, fixes CI failures and conflicts, refreshes the title and description after every push, and cleans up after the merge. Use when asked to create, open, ship or follow up a PR, to ship a commit chain one PR at a time or open a PR for only the first commit, or to handle a PR's reviews.
+description: Open a pull request for the current Mihori feature branch, or take over an open one, and see it through review. Asks whether to open one PR for the whole branch or one PR per commit, shipping a chain one PR at a time. Checks the branch, the numbered files other open PRs take and the PRs it supersedes, verifies the build, writes a friendly title and the description, pushes, opens the PR and turns on Auto-fix. Handles every review comment by fixing it, rejecting it with evidence or logging it in ISSUES.md, asking where each fix goes, and in a chain hands older problems and the next PR to new sessions. Replies on each thread and resolves it, fixes CI failures and conflicts, refreshes the title and description after every push, and cleans up after the merge. Use when asked to create, open, ship or follow up a PR, to ship a commit chain one PR at a time or open a PR for only the first commit, or to handle a PR's reviews.
 argument-hint: "[<PR number or URL>]"
 ---
 
@@ -10,7 +10,7 @@ Input: nothing, to open a PR for the current branch, or an open PR's number or U
 
 The fork rules live in AGENTS.md, section **Mandatory rules for AI agents** (git, fork markers, strings, formatting), and the user's own instructions (no hard-wrapped commit bodies or PR descriptions, no Claude co-author trailer). They win over anything here; this file is the procedure. The repository is `komikku-app/komikku`, pushed through the `origin` remote. Write temporary files (descriptions, messages, reply bodies, worktrees) to the scratchpad directory, not the repo.
 
-**Referring to commits.** In conversation, name a commit as its short hash and its subject in parentheses, like `git log --format=reference`. In anything posted to GitHub, qualify every `#N` by its repository: `komikku-app/komikku#N` for this repo, `mihonapp/mihon#N` and `jobobby04/TachiyomiSY#N` for upstream. A bare `#N` links to Komikku's own issue N. Name a commit that isn't on GitHub yet, such as a later commit of a chain, by its subject, since its hash means nothing there. Never write a bare `@name` unless you mean to notify that person.
+**Referring to commits.** In conversation, name a commit as its short hash and its subject in parentheses, like `git log --format=reference`. In anything posted to GitHub, qualify every `#N` by its repository: `komikku-app/komikku#N` for this repo, `mihonapp/mihon#N` and `jobobby04/TachiyomiSY#N` for upstream. A bare `#N` links to Mihori's own issue N. Name a commit that isn't on GitHub yet, such as a later commit of a chain, by its subject, since its hash means nothing there. Never write a bare `@name` unless you mean to notify that person.
 
 **Commit messages.** Never add a `Follow-up to <hash> (<subject>).` line to a commit message, whatever the step, and leave it out of the commits another skill makes for this PR too (the cherry-pick skill's review fixes, for one): a commit's message says on its own what it changes and why.
 
@@ -94,7 +94,7 @@ In per-commit mode this verifies the PR's commit by itself, on the PR branch. Ru
 - **Title:** friendly and concise, saying in plain words what the PR changes for users (for a tooling change, for contributors), not a list of commits, class names or internal terms.
 - **Description:** write it to a scratchpad file and pass it with `--body-file`. One line per paragraph or bullet, no manual line breaks. Group it the way the branch is built:
   - upstream picks, by area, each with its qualified upstream PR number;
-  - Komikku fixes, each with what it fixes;
+  - Mihori fixes, each with what it fixes;
   - docs and tooling;
   - **Notes for review:** numbered-file clashes (step 1.5), PRs it supersedes (step 1.6), and what was verified (step 3), including device checks.
 - **Per commit:** describe the PR's commit only. In **Notes for review**, list the later chain commits in one line, by subject, as "follow in separate PRs once this one merges", and when a device test ran on a build that also carried them, say so and whether they touch what was measured.
@@ -127,7 +127,7 @@ Read each comment in full (`gh api` on the id an event gives) and check its clai
 
 **Fixing.** For a real problem, first search `mihon/main` and `tachiyomiSY/master` for an upstream fix (`git log -G '<the buggy line>' <upstream> -- <file>`, then its row in `cherrypick_log.md`). If one applies cleanly or with small differences, pick it with the cherry-pick skill instead of fixing by hand, so later picks still apply. Otherwise fix it, following AGENTS.md in full (KMK markers on upstream lines you change, new strings in `i18n-kmk/`), and re-run the step 3 checks that cover the files.
 
-**Rejecting.** The claim is wrong, already handled, or would break Komikku or upstream picks (style changes in upstream's own lines, for one). Have the evidence ready: the code, a test, the upstream commit.
+**Rejecting.** The claim is wrong, already handled, or would break Mihori or upstream picks (style changes in upstream's own lines, for one). Have the evidence ready: the code, a test, the upstream commit.
 
 ### Whole branch: fix, reject or log, and ask where each change goes
 
@@ -231,7 +231,7 @@ A review body or top-level comment has no thread to resolve: answer it with one 
 
 ## 11. CI failures and conflicts
 
-- **A failing check:** read its details (`gh pr checks <PR> -R komikku-app/komikku`, then the check run's output and annotations through `gh api repos/komikku-app/komikku/check-runs/<id>/annotations`). Fix what is Komikku's, verify, commit and push, then refresh the PR's title and description (step 12); in per-commit mode a fix to the PR's own commit goes through steps 7 and 8 like a review fix. When the flagged code is upstream's own and must stay as it is (a complexity notice on a picked function, say), leave it and explain it in a PR comment, naming the upstream commit. A check that isn't required on `master` doesn't block merging, but still gets its fix or its explanation.
+- **A failing check:** read its details (`gh pr checks <PR> -R komikku-app/komikku`, then the check run's output and annotations through `gh api repos/komikku-app/komikku/check-runs/<id>/annotations`). Fix what is Mihori's, verify, commit and push, then refresh the PR's title and description (step 12); in per-commit mode a fix to the PR's own commit goes through steps 7 and 8 like a review fix. When the flagged code is upstream's own and must stay as it is (a complexity notice on a picked function, say), leave it and explain it in a PR comment, naming the upstream commit. A check that isn't required on `master` doesn't block merging, but still gets its fix or its explanation.
 - **A merge conflict with `master`:** rebase onto `origin/master` in a scratchpad worktree, resolve, re-run step 3, check the cited hashes (step 8), and push with `--force-with-lease=<branch>:<old hash>`. In per-commit mode, then rebase the chain onto the PR's new commit (step 8). When an event forbids rewriting, tell the user instead.
 
 ## 12. After every push, and once it merges

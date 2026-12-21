@@ -192,7 +192,7 @@ enum class DiscordScreen(
     val imageUrl: String,
 ) {
     // KMK -->
-    APP(MR.strings.app_name, KMR.strings.discord_status_using, KOMIKKU_IMAGE),
+    APP(MR.strings.app_name, KMR.strings.discord_status_using, MIHORI_IMAGE),
     LIBRARY(MR.strings.label_library, KMR.strings.discord_status_browsing, LIBRARY_IMAGE_URL),
     UPDATES(MR.strings.label_recent_updates, KMR.strings.discord_status_scrolling, UPDATES_IMAGE_URL),
     HISTORY(MR.strings.label_recent_manga, KMR.strings.discord_status_scrolling, HISTORY_IMAGE_URL),
@@ -204,10 +204,10 @@ enum class DiscordScreen(
 }
 
 // Constants for standard Rich Presence image urls
-private const val KOMIKKU_IMAGE_URL = "emojis/1365538288894738532.webp?quality=lossless"
-private const val KOMIKKU_PREVIEW_IMAGE_URL = "emojis/1365538288894738532.webp?quality=lossless"
+private const val MIHORI_IMAGE_URL = "emojis/1365538288894738532.webp?quality=lossless"
+private const val MIHORI_PREVIEW_IMAGE_URL = "emojis/1365538288894738532.webp?quality=lossless"
 
-private val KOMIKKU_IMAGE = if (isPreviewBuildType) KOMIKKU_PREVIEW_IMAGE_URL else KOMIKKU_IMAGE_URL
+private val MIHORI_IMAGE = if (isPreviewBuildType) MIHORI_PREVIEW_IMAGE_URL else MIHORI_IMAGE_URL
 private const val LIBRARY_IMAGE_URL = "emojis/1365262809050644591.webp?quality=lossless"
 private const val UPDATES_IMAGE_URL = "emojis/1365261957883625492.webp?quality=lossless"
 private const val HISTORY_IMAGE_URL = "emojis/1365262076787949598.webp?quality=lossless"

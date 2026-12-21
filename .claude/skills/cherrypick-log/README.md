@@ -26,7 +26,7 @@ python3 .claude/skills/cherrypick-log/update_cherrypick_log.py mark 1a2b3c4d --s
 python3 .claude/skills/cherrypick-log/update_cherrypick_log.py mark 5e6f7a8b --status X --note "SY-only release bump"
 ```
 
-The upstream remotes named in `config.json` must exist. In Komikku these are `git remote add mihon https://github.com/mihonapp/mihon`
+The upstream remotes named in `config.json` must exist. In Mihori these are `git remote add mihon https://github.com/mihonapp/mihon`
 and `git remote add tachiyomiSY https://github.com/jobobby04/TachiyomiSY`. The script fetches them itself
 unless you pass `--no-fetch`.
 
@@ -40,7 +40,7 @@ suggestion shows them as a hint.
 |-------|--------------|----------------|
 | `no fetch` | Regenerates the log from the remote-tracking refs you already have (`update --no-fetch`) | Offline, or when you just fetched and want a faster run |
 | `dry run` | Prints the summary of what would change and leaves `cherrypick_log.md` untouched (`update --dry-run`) | To preview a run, e.g. after changing `config.json` or the script |
-| `recheck copies` | Also compares SY rows already `O` (and without Notes) with the mihon commits they copy, turning the ones that differ to `?` (`update --recheck-copies`, see [SY copies that differ from the original](#sy-copies-that-differ-from-the-original)) | After the copy check changed, or when you suspect an old `O` hides SY adaptations Komikku lacks |
+| `recheck copies` | Also compares SY rows already `O` (and without Notes) with the mihon commits they copy, turning the ones that differ to `?` (`update --recheck-copies`, see [SY copies that differ from the original](#sy-copies-that-differ-from-the-original)) | After the copy check changed, or when you suspect an old `O` hides SY adaptations Mihori lacks |
 | `since <YYYY-MM-DD>` | Lists commits from that date instead of `since` in `config.json`, for this run only (`--since`) | To look further back, or to narrow a review to recent commits |
 | `on branch <branch>` | Checks the picks against that branch instead of `master` (`--target`). `O` and `X` found this way stay when a later run checks `master` again | Before a feature branch with picks is merged, so its picks show as `O` |
 | `review` | After updating, the AI reviews the `?` rows it hasn't reviewed yet: it compares each upstream change with `master` and records `O`, `?` or empty with an `AI checked <date>:` note (SKILL.md sections 2-4). It never sets `X` | To shrink the `?` list |
@@ -93,11 +93,11 @@ Only **Status** and **Notes** are yours to edit. Every other cell, the order of 
   the copy is itself a Renovate commit a person co-authored ([pairing](#pairing-sy-commits-with-mihon-commits)).
 - Weblate translation commits are included. Mark them `X` if you don't want them.
 - Optionally, an upstream's commits that only change some paths are left out (see [Path filters](#path-filters-optional)).
-  Komikku doesn't use this.
+  Mihori doesn't use this.
 
 ### Path filters (optional)
 
-These per-upstream keys are off in Komikku. They exist for forks that take only part of an upstream, e.g. an extensions
+These per-upstream keys are off in Mihori. They exist for forks that take only part of an upstream, e.g. an extensions
 repo that takes the shared code but not the upstream's own sources.
 
 - `exclude_only_paths`: a commit is excluded if every file it changes is under one of these paths. Renames count as a
@@ -110,8 +110,8 @@ repo that takes the shared code but not the upstream's own sources.
 
 ### Pairing SY commits with mihon commits
 
-`main_upstream` in `config.json` is the **primary** one (mihon in Komikku). Each entry of `additional_upstreams`
-is a **secondary** (tachiyomiSY in Komikku), and each secondary is interleaved with the primary on its own.
+`main_upstream` in `config.json` is the **primary** one (mihon in Mihori). Each entry of `additional_upstreams`
+is a **secondary** (tachiyomiSY in Mihori), and each secondary is interleaved with the primary on its own.
 A secondary commit is a copy of a primary commit if one of these applies, checked in this order (shown as Details `pick of mihon … [method]`):
 
 1. `marker`: its message has `cherry picked from commit <primary hash>`.
@@ -206,11 +206,11 @@ dependency commit `O`, the script judges it by its versions, and always gives a 
   --reverse -G` on the whole name, so `androidx.core:core` doesn't match a line about `androidx.core:core-ktx`) and that
   commit's state here, grouped by commit: ``missing here: dev.zacsweers.metro:runtime, … (added by b2015d1ef3, not
   picked)``. The state is `not picked` (empty row), `?`, `picked` (its row is `O`, or the target has it in its
-  history: Komikku had the dependency and removed it), `X`, `new row` (listed for the first time in this run, so it
-  has no status yet: read its row after the update), `no row` (added before `since`), or ``added by: not found``. A dependency that comes with a commit still to pick is not done, whatever Komikku uses instead today; one
-  whose commit is `X`, or that Komikku removed on purpose, is (SKILL.md step 3). The Details also carry ``declared
+  history: Mihori had the dependency and removed it), `X`, `new row` (listed for the first time in this run, so it
+  has no status yet: read its row after the update), `no row` (added before `since`), or ``added by: not found``. A dependency that comes with a commit still to pick is not done, whatever Mihori uses instead today; one
+  whose commit is `X`, or that Mihori removed on purpose, is (SKILL.md step 3). The Details also carry ``declared
   differently here: <dependency> (<form> upstream, <form> here)`` when the target declares it inline where the commit uses `version.ref` (or the other way round), in another catalog file
-  (mihon's old `gradle/androidx.versions.toml` against Komikku's `gradle/libs.versions.toml`, or a catalog of the same
+  (mihon's old `gradle/androidx.versions.toml` against Mihori's `gradle/libs.versions.toml`, or a catalog of the same
   name in another folder), in a build script instead of the
   catalog, or as a tag where the commit pins a hash. Every place the target declares it must match.
 - **`O` otherwise**: every dependency is declared the same way here, whatever its version. The fork's Renovate keeps
@@ -220,9 +220,9 @@ dependency commit `O`, the script judges it by its versions, and always gives a 
   (`core` / `core-ktx`) count as the same dependency; other groups' `-ktx` artifacts don't. Versions that aren't numbers (git hashes) are older unless equal.
 
 The check needs Python 3.11+ (`tomllib`); with an older Python it finds nothing. It looks at the target's current
-declarations, so a row can turn `O` after Komikku moves a dependency into the same catalog form, and stays `O` after that.
+declarations, so a row can turn `O` after Mihori moves a dependency into the same catalog form, and stays `O` after that.
 A row already `O` runs the check again on every update, so its Details keep the `versions: same declaration` proof; if
-the check no longer finds it `O` (Komikku dropped the dependency since), the row stays `O` with no `versions:` reason.
+the check no longer finds it `O` (Mihori dropped the dependency since), the row stays `O` with no `versions:` reason.
 The check doesn't run for a [partial pick](#partial-picks): its citing commits left files out, so it stays `?`. It
 reads the target branch at the commit it pointed to when the update started, even if the branch moves meanwhile.
 
@@ -240,7 +240,7 @@ first compares the two diffs. If they differ, the row gets `?` instead, with Det
   whose original is older than `since` or isn't listed.
 - **Trivial differences don't count:** line numbers and context (the diffs are read with `-U0`), whitespace, a line
   removed and added back unchanged (a re-indent), imports, fork markers (`// SY -->`, inline `/* KMK <-- */`), app
-  names in strings (Mihon, Tachiyomi, TachiyomiSY, Komikku), `versionCode` / `versionName` in a Gradle build file
+  names in strings (Mihon, Tachiyomi, TachiyomiSY, Mihori), `versionCode` / `versionName` in a Gradle build file
   (elsewhere they are code, such as an extension's version), an app migration's `override val version`, and the file a
   line is in (a renumbered SQLDelight migration still matches).
 - **A squash is compared with the net change** of the mihon commits it copies: a line one of them adds and a later one
@@ -265,10 +265,10 @@ warnings) but carries only 14 of its 21 files. So the script compares files: the
 the files changed by every target commit that cites it.
 
 - Only files outside the upstream's `exclude_only_paths` and `partial_ignore_paths`, and inside its
-  `partial_check_paths` (when set), count. Komikku sets `partial_ignore_paths` on mihon to `CHANGELOG.md` (about 300
-  mihon commits since 2024 add an entry; Komikku's picks keep it only sometimes, 117 of 153 so far, and a pick without
+  `partial_check_paths` (when set), count. Mihori sets `partial_ignore_paths` on mihon to `CHANGELOG.md` (about 300
+  mihon commits since 2024 add an entry; Mihori's picks keep it only sometimes, 117 of 153 so far, and a pick without
   it leaves out no code) and
-  `data/src/main/sqldelight/tachiyomi/migrations/` (Komikku numbers its migrations differently, so mihon's `9.sqm` is
+  `data/src/main/sqldelight/tachiyomi/migrations/` (Mihori numbers its migrations differently, so mihon's `9.sqm` is
   another file here and the pick adds a new migration instead).
 - A file the target branch had at the same path before the first citing commit counts as picked only when the citing
   commits changed that path.
@@ -276,7 +276,7 @@ the files changed by every target commit that cites it.
   changed a file of that name in that module.
 - A new file applies when its module was there, or when the citing commits change files in it.
 - Anything else doesn't apply here, and doesn't count: a changed or deleted file the target branch didn't have in any
-  package (code Komikku dropped or never had), or a new file in a module that neither the target branch nor the
+  package (code Mihori dropped or never had), or a new file in a module that neither the target branch nor the
   citing commits have.
 
 When files that apply are left out, the row gets `?` instead of `O`. It turns `O` by itself once later picks that cite
@@ -342,15 +342,15 @@ templates). Their note is `AI checked <date>: omitted - version bump only (<file
 | Key | Meaning |
 |-----|---------|
 | `target_branch` | Branch to check for already-picked commits (`master`). The local branch is read, so keep it up to date; `--target` overrides it |
-| `since` | First commit date to include, `YYYY-MM-DD` (committer date). Required, and specific to each repo (Komikku: `2024-01-01`); `--since` overrides it |
+| `since` | First commit date to include, `YYYY-MM-DD` (committer date). Required, and specific to each repo (Mihori: `2024-01-01`); `--since` overrides it |
 | `output` | Output Markdown path, relative to the repo root (or absolute) |
-| `exclude_identity_regex` | Case-insensitive regex for bot identities (Komikku: `renovate`). A commit is excluded when its author (name or email) matches and every `Co-authored-by` matches too. Empty = exclude nothing |
+| `exclude_identity_regex` | Case-insensitive regex for bot identities (Mihori: `renovate`). A commit is excluded when its author (name or email) matches and every `Co-authored-by` matches too. Empty = exclude nothing |
 | `main_upstream` | `{name, remote, branch, github}` of the main upstream, plus the optional keys below. Its commits set the order of the list. Required |
 | `additional_upstreams` | List of one or more `{name, remote, branch, github}`, each with the optional keys below. Their commits are paired with, and interleaved into, the main upstream's. Names must be unique |
-| `exclude_only_paths` | Per upstream, optional. List of repo-relative directories or files (leading / trailing `/` ignored). That upstream's commits that only change files under them are not listed ([Path filters](#path-filters-optional)). Komikku: not set |
-| `repo_wide_min_modules` | Per upstream, optional, whole number. A commit dropped by `exclude_only_paths` is kept as repo-wide when it touches at least this many modules. `0` or absent = off. Komikku: not set |
-| `partial_check_paths` | Per upstream, optional. List of repo-relative directories or files. A pick of that upstream's commits must carry its files under them to count as `O` ([Partial picks](#partial-picks)). Absent = all files. Komikku: not set |
-| `partial_ignore_paths` | Per upstream, optional. List of repo-relative directories or files that a pick needn't carry. Komikku: `CHANGELOG.md` and the SQLDelight `migrations/` folder on mihon |
+| `exclude_only_paths` | Per upstream, optional. List of repo-relative directories or files (leading / trailing `/` ignored). That upstream's commits that only change files under them are not listed ([Path filters](#path-filters-optional)). Mihori: not set |
+| `repo_wide_min_modules` | Per upstream, optional, whole number. A commit dropped by `exclude_only_paths` is kept as repo-wide when it touches at least this many modules. `0` or absent = off. Mihori: not set |
+| `partial_check_paths` | Per upstream, optional. List of repo-relative directories or files. A pick of that upstream's commits must carry its files under them to count as `O` ([Partial picks](#partial-picks)). Absent = all files. Mihori: not set |
+| `partial_ignore_paths` | Per upstream, optional. List of repo-relative directories or files that a pick needn't carry. Mihori: `CHANGELOG.md` and the SQLDelight `migrations/` folder on mihon |
 
 Tuning constants (similarity threshold, date limits, minimum title words, module folders) are at the top of the script.
 
@@ -363,7 +363,7 @@ Tuning constants (similarity threshold, date limits, minimum title words, module
 3. Add the remotes (`git remote add <name> <url>`) and run the script.
 4. Search `README.md` and `SKILL.md` for project-specific wording (mihon, SY, `// KMK` markers, `AGENTS.md`) and adjust it.
 
-The same applies to Komikku's sibling forks. The only hard requirement is that the fork records upstream picks
+The same applies to Mihori's sibling forks. The only hard requirement is that the fork records upstream picks
 with `git cherry-pick -x` (`cherry picked from commit …`) or `owner/repo#N` references in commit titles.
 
 ## Tests
@@ -389,7 +389,7 @@ dependency is found by its whole name. The others need no git repository.
 
 - These are heuristics. A reworded, split or hand-ported change can show as empty or `?`. That's what the AI review is for.
 - The [partial-pick](#partial-picks) check compares file names, not contents. A citing commit that changes a file
-  counts as carrying all of that file's change. A file left out on purpose (a change Komikku reworked in another file)
+  counts as carrying all of that file's change. A file left out on purpose (a change Mihori reworked in another file)
   still makes the row `?`, and the rest of a pick made by a commit that doesn't cite the hash isn't seen.
 - Reverts are only linked through git's default `This reverts commit <hash>` message, and only to commits that are in
   the list. A reworded revert, or a revert of a commit outside the list (before `since`, excluded, or deleted by hand),

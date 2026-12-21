@@ -4,7 +4,7 @@
   <img width=200px height=200px src="./.github/readme-images/app-icon.png"/>
 </a><br/>
 <a href="https://trendshift.io/repositories/13696" target="_blank"><img src="https://trendshift.io/api/badge/repositories/13696" alt="komikku-app%2Fkomikku | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
- <h1 align="center"> Komikku </h1>
+ <h1 align="center"> Mihori </h1>
 
 | Releases | Preview |
 |----------|---------|
@@ -35,7 +35,7 @@ A free and open source manga reader which is based off TachiyomiSY & Mihon/Tachi
 
 ## Features
 
-### Komikku's unique features:
+### Mihori's unique features:
 - `Suggestions` automatically showing source-website's recommendations / suggestions / related to current entry for all sources.
 - `Hidden categories` to hide yours things from *nosy* people.
 - `Auto theme color` based on each entry's cover for entry View & Reader.
@@ -178,7 +178,7 @@ See [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md).
 Thank you to all the people who have contributed!
 
 <a href="https://github.com/komikku-app/komikku/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=komikku-app/komikku" alt="Komikku app contributors" title="Komikku app contributors" width="800"/>
+    <img src="https://contrib.rocks/image?repo=komikku-app/komikku" alt="Mihori app contributors" title="Mihori app contributors" width="800"/>
 </a>
 
 ![Visitor Count](https://count.getloli.com/get/@komikku-app?theme=capoo-2)

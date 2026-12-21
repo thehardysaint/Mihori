@@ -183,7 +183,7 @@ data class BrowseSourceScreen(
         }
 
         // KMK -->
-        // Komikku's MangaDex, which the follows need, not the extension's own source kept when building it failed
+        // Mihori's MangaDex, which the follows need, not the extension's own source kept when building it failed
         val isMangaDex = screenModel.source.getMainSource<MangaDex>() != null
         // KMK <--
 

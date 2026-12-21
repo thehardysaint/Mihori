@@ -47,7 +47,7 @@ class ExtensionMatchingTest {
     @Test
     fun `Newest of several stores sharing a signing key is picked`() {
         val installed = installed(versionCode = 1, signature = YUZONO_KEY)
-        val newest = available(versionCode = 3, signature = YUZONO_KEY, store = komikku)
+        val newest = available(versionCode = 3, signature = YUZONO_KEY, store = mihori)
         val available = listOf(
             available(versionCode = 2, signature = YUZONO_KEY, store = yuzono),
             newest,
@@ -123,7 +123,7 @@ class ExtensionMatchingTest {
     )
 
     private val yuzono = store("yuzono", YUZONO_KEY)
-    private val komikku = store("komikku", YUZONO_KEY)
+    private val mihori = store("mihori", YUZONO_KEY)
     private val keiyoushi = store("keiyoushi", KEIYOUSHI_KEY)
 
     companion object {

@@ -45,7 +45,7 @@ class DownloadJob(private val context: Context, workerParams: WorkerParameters) 
             setSmallIcon(android.R.drawable.stat_sys_download)
             // KMK -->
             setColor(ContextCompat.getColor(applicationContext, eu.kanade.tachiyomi.R.color.ic_launcher))
-            setLargeIcon(BitmapFactory.decodeResource(context.resources, eu.kanade.tachiyomi.R.drawable.komikku))
+            setLargeIcon(BitmapFactory.decodeResource(context.resources, eu.kanade.tachiyomi.R.drawable.mihori))
             // KMK <--
         }.build()
         return ForegroundInfo(

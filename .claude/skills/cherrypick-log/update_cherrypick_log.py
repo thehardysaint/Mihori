@@ -8,7 +8,7 @@ root) of upstream commits that may still need to be cherry-picked into this fork
 How it works (full explanation in README.md next to this file):
 
 * Upstreams are set in ``config.json``: one ``main_upstream`` (the *primary*, e.g. mihon for
-  Komikku), whose commits define the order of the list, and one or more
+  Mihori), whose commits define the order of the list, and one or more
   ``additional_upstreams`` (*secondaries*, e.g. tachiyomiSY), whose commits are interleaved
   with the primary's.
 * Only non-merge commits whose committer date is on/after ``since`` are listed. ``since`` is
@@ -159,7 +159,7 @@ MIGRATION_VERSION_LINE_RE = re.compile(r"^override val version: Float =")
 # Inline fork markers (`/* SY --> */`, `// KMK <--` at a line's end), removed before comparing.
 INLINE_MARKER_RE = re.compile(r"\s*(?:/\*\s*(?:SY|EXH|KMK)\s*(?:-->|<--)?\s*\*/|//\s*(?:SY|EXH|KMK)\s*(?:-->|<--)\s*$)")
 # App names each fork puts in its strings ("… stored in Mihon"), compared as one.
-APP_NAME_RE = re.compile(r"\b(?:TachiyomiSY|Tachiyomi|Mihon|Komikku)")
+APP_NAME_RE = re.compile(r"\b(?:TachiyomiSY|Tachiyomi|Mihon|Mihori)")
 # Details text of a secondary row whose O came only from its primary original and whose change differs from it.
 COPY_DIFF_MARK = "differs from"
 # Details of a secondary row naming the primary commits it copies: "pick of mihon `abc`, `def` …".

@@ -325,7 +325,7 @@ fun SearchToolbar(
 ) {
     val focusRequester = remember { FocusRequester() }
     // KMK -->
-    // Komikku's helper also ignores late echoes of what this field sent, so a screen model catching up
+    // Mihori's helper also ignores late echoes of what this field sent, so a screen model catching up
     // late can't overwrite what the user typed in the meantime (see SearchTextFieldState.kt)
     val searchFieldState = rememberSearchTextFieldState(
         query = searchQuery,

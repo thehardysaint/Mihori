@@ -3,7 +3,7 @@
 
 Usage: find_rewriters.py <upstream-hash> [<upstream-hash> ...]
 
-For each upstream commit given (mihon or tachiyomiSY), list the commits that come before it upstream, that Komikku
+For each upstream commit given (mihon or tachiyomiSY), list the commits that come before it upstream, that Mihori
 doesn't have yet (no `(cherry picked from commit ...)` line on HEAD unless its row has a `Partial` or `Folded` note,
 and its cherrypick_log.md row is not `O` or `X`),
 and that wrote or rewrote the lines it changes. Each one rewrites those lines when it is picked later, so the
@@ -75,7 +75,7 @@ def read_rows() -> dict[str, dict]:
 
 
 def renamed_from_here(creator: str, path: str) -> bool:
-    """Whether `creator` made `path` by renaming a file Komikku has: git then carries a change made there through it."""
+    """Whether `creator` made `path` by renaming a file Mihori has: git then carries a change made there through it."""
     fields = git("show", "-M", "--name-status", "-z", "--format=", creator).split("\0")
     i = 0
     while i < len(fields) and fields[i]:
@@ -140,7 +140,7 @@ def commit_hits(up: str) -> dict[str, set[str]]:
 
 
 def missing_rows(hits: dict[str, set[str]], rows: dict[str, dict], cited: set[str]) -> list[tuple]:
-    """The hits Komikku doesn't have yet, as (date, row hash, commit, files), oldest first."""
+    """The hits Mihori doesn't have yet, as (date, row hash, commit, files), oldest first."""
     found = []
     for c, paths in hits.items():
         if c not in rows:

@@ -39,7 +39,7 @@ import eu.kanade.tachiyomi.R
 import kotlinx.collections.immutable.persistentListOf
 import mihon.domain.extension.model.ANIKKU_SIGNATURE
 import mihon.domain.extension.model.ExtensionStore
-import mihon.domain.extension.model.KOMIKKU_SIGNATURE
+import mihon.domain.extension.model.MIHORI_SIGNATURE
 import mihon.domain.extension.model.REPO_SIGNATURE
 import mihon.domain.extension.model.githubAvatarUrl
 import tachiyomi.i18n.MR
@@ -231,7 +231,7 @@ private fun ExtensionStoreIcon(
 
 /** Bundled icon of a store signed by a known key, or null for other stores. */
 fun repoResId(signKey: String) = when (signKey) {
-    KOMIKKU_SIGNATURE, ANIKKU_SIGNATURE -> R.mipmap.komikku
+    MIHORI_SIGNATURE, ANIKKU_SIGNATURE -> R.mipmap.mihori
     REPO_SIGNATURE -> R.mipmap.repo
     else -> null
 }
@@ -240,7 +240,7 @@ fun repoResId(signKey: String) = when (signKey) {
 @Composable
 fun ExtensionReposContentPreview() {
     val repos = persistentListOf(
-        ExtensionStore("https://komikku", "Komikku", "", KOMIKKU_SIGNATURE, ExtensionStore.Contact("", ""), false, null),
+        ExtensionStore("https://komikku", "Mihori", "", MIHORI_SIGNATURE, ExtensionStore.Contact("", ""), false, null),
         ExtensionStore("https://repo", "Repo", "", REPO_SIGNATURE, ExtensionStore.Contact("", ""), false, null),
         ExtensionStore("https://other", "Other", "", "key2", ExtensionStore.Contact("", ""), true, null),
         ExtensionStore(
