@@ -14,11 +14,12 @@ class ExtensionInstallerPreference(
     preferenceStore: PreferenceStore,
 ) : Preference<ExtensionInstaller> {
 
-    private val basePref = preferenceStore.getEnum(key(), defaultValue())
-
     // KMK -->
+    // Declared before [basePref], whose initializer calls [defaultValue].
     private val sandboxExtensions = preferenceStore.getBoolean("sandbox_extensions", true)
     // KMK <--
+
+    private val basePref = preferenceStore.getEnum(key(), defaultValue())
 
     override fun key() = "extension_installer"
 
