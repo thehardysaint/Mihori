@@ -6,16 +6,15 @@ import eu.kanade.domain.extension.interactor.RefreshExtensionStores
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.extension.model.Extension
-import eu.kanade.tachiyomi.extension.model.InstallStep
 import eu.kanade.tachiyomi.extension.model.LoadResult
 import eu.kanade.tachiyomi.extension.model.findAvailable
 import eu.kanade.tachiyomi.extension.model.isOutdatedComparedTo
 import eu.kanade.tachiyomi.extension.util.ExtensionLoader
 import exh.source.BlacklistedSources
 import exh.source.ExhPreferences
-import kotlinx.coroutines.delay
 import mihon.domain.extension.model.FetchedExtensions
 import mihon.domain.extension.repository.ExtensionStoreRepository
+import mihon.feature.extension.ExtensionAutoUpdater
 import tachiyomi.core.common.util.lang.withIOContext
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
@@ -102,28 +101,10 @@ internal class ExtensionApi {
      * flaky connection doesn't lose it; anything that still fails gets a notification.
      */
     private suspend fun autoUpdateExtensions(context: Context, extensions: List<Extension.Installed>) {
-        val failed = mutableListOf<Extension.Installed>()
-
-        for (extension in extensions) {
-            var installed = false
-            repeat(MAX_UPDATE_ATTEMPTS) { attempt ->
-                if (installed) return@repeat
-                var lastStep: InstallStep? = null
-                extensionManager.updateExtension(extension).collect { lastStep = it }
-                installed = lastStep == InstallStep.Installed
-                if (!installed) delay(RETRY_DELAY_MS * (attempt + 1))
-            }
-            if (!installed) failed += extension
-        }
-
+        val failed = ExtensionAutoUpdater().update(extensions) { extensionManager.updateExtension(it) }
         if (failed.isNotEmpty()) {
             ExtensionUpdateNotifier(context).promptUpdates(failed.map { it.name })
         }
-    }
-
-    private companion object {
-        const val MAX_UPDATE_ATTEMPTS = 3
-        const val RETRY_DELAY_MS = 3_000L
     }
     // KMK <--
 
