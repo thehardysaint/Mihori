@@ -72,13 +72,11 @@ jobs:
 
       - name: Commit logs
         id: commit_logs
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          echo "COMMIT_LOGS<<{delimiter}
-          $(curl -H "Accept: application/vnd.github.v3+json" \
-            "https://api.github.com/repos/komikku-app/komikku/compare/${{ steps.previous_commit.outputs.PREV_RELEASE_SHA }}...${{ steps.current_commit.outputs.CURRENT_SHA }}" \
-            | jq '[.commits[]|{message:(.commit.message | split("\n")), username:.author.login}]' \
-            | jq -r '.[]|"- \(.message | first) (@\(.username))"')
-          {delimiter}" >> $GITHUB_OUTPUT
+          ./.github/scripts/generate_changelog.ps1 -From "${{ steps.previous_commit.outputs.PREV_RELEASE_SHA }}" -To "${{ steps.current_commit.outputs.CURRENT_SHA }}"
 
   build-app:
     name: Build release app
@@ -211,12 +209,17 @@ jobs:
         run: |
           set -e
 
-          mv app/build/outputs/apk/release/app-universal-release-unsigned-signed.apk Mihori-${{ needs.prepare-build.outputs.VERSION_TAG }}.apk
-          mv app/build/outputs/apk/release/app-arm64-v8a-release-unsigned-signed.apk Mihori-arm64-v8a-${{ needs.prepare-build.outputs.VERSION_TAG }}.apk
-          mv app/build/outputs/apk/release/app-armeabi-v7a-release-unsigned-signed.apk Mihori-armeabi-v7a-${{ needs.prepare-build.outputs.VERSION_TAG }}.apk
-          mv app/build/outputs/apk/release/app-x86-release-unsigned-signed.apk Mihori-x86-${{ needs.prepare-build.outputs.VERSION_TAG }}.apk
-          mv app/build/outputs/apk/release/app-x86_64-release-unsigned-signed.apk Mihori-x86_64-${{ needs.prepare-build.outputs.VERSION_TAG }}.apk
-          mv app/build/outputs/apk/foss/app-universal-foss-unsigned-signed.apk Mihori-${{ needs.prepare-build.outputs.VERSION_TAG }}-foss.apk
+          VERSION_TAG="${{ needs.prepare-build.outputs.VERSION_TAG }}"
+          for f in app/build/outputs/apk/release/*-signed.apk; do
+            case "$f" in
+              *universal*) mv "$f" "Mihori-universal-$VERSION_TAG.apk" ;;
+              *arm64-v8a*) mv "$f" "Mihori-arm64-v8a-$VERSION_TAG.apk" ;;
+              *armeabi-v7a*) mv "$f" "Mihori-armeabi-v7a-$VERSION_TAG.apk" ;;
+              *x86_64*) mv "$f" "Mihori-x86_64-$VERSION_TAG.apk" ;;
+              *x86*) mv "$f" "Mihori-x86-$VERSION_TAG.apk" ;;
+            esac
+          done
+          mv app/build/outputs/apk/foss/*universal*-signed.apk "Mihori-$VERSION_TAG-foss.apk"
 
       - name: Create release
         uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
@@ -224,26 +227,27 @@ jobs:
           tag_name: ${{ needs.prepare-build.outputs.VERSION_TAG }}
           name: Mihori ${{ needs.prepare-build.outputs.VERSION_TAG }}
           body: |
-            [![GitHub downloads](https://img.shields.io/github/downloads/komikku-app/komikku/${{ needs.prepare-build.outputs.VERSION_TAG }}/total?label=Downloaded&labelColor=27303D&color=0D1117&logo=github&logoColor=FFFFFF&style=flat)](https://github.com/komikku-app/komikku/releases/${{ needs.prepare-build.outputs.VERSION_TAG }})
+            [![GitHub downloads](https://img.shields.io/github/downloads/thehardysaint/Mihori/${{ needs.prepare-build.outputs.VERSION_TAG }}/total?label=Downloaded&labelColor=27303D&color=0D1117&logo=github&logoColor=FFFFFF&style=flat)](https://github.com/thehardysaint/Mihori/releases/${{ needs.prepare-build.outputs.VERSION_TAG }})
             #### What's Changed
             ##### New
-
-            ##### Improve
-
-            ##### Fix
-
-            ${{ needs.prepare-build.outputs.COMMIT_LOGS }}
+            ${{ needs.prepare-build.outputs.NEW_LOGS }}
+            ##### Improved
+            ${{ needs.prepare-build.outputs.IMPROVE_LOGS }}
+            ##### Fixed
+            ${{ needs.prepare-build.outputs.FIX_LOGS }}
+            ##### Other
+            ${{ needs.prepare-build.outputs.OTHER_LOGS }}
 
             ##### Based on
 
-            **Full Changelog**: [komikku-app/komikku@${{ needs.prepare-build.outputs.PREV_TAG_NAME }}...${{ needs.prepare-build.outputs.VERSION_TAG }}](https://github.com/komikku-app/komikku/compare/${{ needs.prepare-build.outputs.PREV_TAG_NAME }}...${{ needs.prepare-build.outputs.VERSION_TAG }})
+            **Full Changelog**: [thehardysaint/Mihori@${{ needs.prepare-build.outputs.PREV_TAG_NAME }}...${{ needs.prepare-build.outputs.VERSION_TAG }}](https://github.com/thehardysaint/Mihori/compare/${{ needs.prepare-build.outputs.PREV_TAG_NAME }}...${{ needs.prepare-build.outputs.VERSION_TAG }})
 
             <!-->
             > [!TIP]
             >
             > ### If you are unsure which version to download then go with `Mihori-${{ needs.prepare-build.outputs.VERSION_TAG }}.apk`
           files: |
-            Mihori-${{ needs.prepare-build.outputs.VERSION_TAG }}.apk
+            Mihori-universal-${{ needs.prepare-build.outputs.VERSION_TAG }}.apk
             Mihori-${{ needs.prepare-build.outputs.VERSION_TAG }}-foss.apk
             Mihori-arm64-v8a-${{ needs.prepare-build.outputs.VERSION_TAG }}.apk
             Mihori-armeabi-v7a-${{ needs.prepare-build.outputs.VERSION_TAG }}.apk
