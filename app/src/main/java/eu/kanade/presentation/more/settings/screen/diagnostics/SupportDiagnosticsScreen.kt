@@ -1,5 +1,6 @@
 package eu.kanade.presentation.more.settings.screen.diagnostics
 
+import android.net.Uri
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -16,6 +17,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -35,6 +37,7 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.util.Screen
+import mihon.feature.diagnostics.DiagnosticReport
 import mihon.feature.diagnostics.IssueCategory
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.components.material.Scaffold
@@ -197,6 +200,22 @@ class SupportDiagnosticsScreen : Screen() {
                     }
                 }
 
+                // Without a submission token, the report can still be handed to GitHub for review.
+                if (!state.isConfigured &&
+                    state.consent &&
+                    state.title.isNotBlank() &&
+                    state.description.isNotBlank()
+                ) {
+                    item {
+                        OutlinedButton(
+                            onClick = { uriHandler.openUri(githubIssueUrl(screenModel.buildReport())) },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(stringResource(KMR.strings.diagnostics_open_on_github))
+                        }
+                    }
+                }
+
                 when (val submission = state.submission) {
                     SubmissionState.Idle -> {}
                     SubmissionState.Sending -> item {
@@ -266,6 +285,22 @@ private fun diagnosticSummary(state: SupportDiagnosticsState, noData: String): S
     appendLine()
     appendLine("Logs: ${state.logs?.let { "${it.length} chars" } ?: "not included"}")
     appendLine("Last crash: ${if (state.lastCrash != null) "included" else "none"}")
+}
+
+private const val MAX_ISSUE_URL_BODY = 5000
+
+/** Pre-filled GitHub issue, used when no submission token is configured. */
+private fun githubIssueUrl(report: DiagnosticReport): String {
+    val markdown = report.toMarkdown()
+    val body = if (markdown.length > MAX_ISSUE_URL_BODY) {
+        markdown.take(MAX_ISSUE_URL_BODY) + "\n\n…(truncated)"
+    } else {
+        markdown
+    }
+    val category = report.category.name.lowercase().replaceFirstChar { it.uppercase() }
+    val title = "[Diagnostics] $category: ${report.title.take(80)}"
+    return "https://github.com/thehardysaint/Mihori/issues/new" +
+        "?title=${Uri.encode(title)}&body=${Uri.encode(body)}"
 }
 
 private fun IssueCategory.labelRes() = when (this) {

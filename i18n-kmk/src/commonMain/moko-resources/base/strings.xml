@@ -280,6 +280,7 @@
     <string name="diagnostics_no_data">No diagnostic data collected yet.</string>
     <string name="diagnostics_consent">I reviewed this report and agree to send it, including the technical information above, to the Mihori issue tracker.</string>
     <string name="diagnostics_submit">Send report</string>
+    <string name="diagnostics_open_on_github">Open report on GitHub</string>
     <string name="diagnostics_sending">Sending…</string>
     <string name="diagnostics_success">Report sent</string>
     <string name="diagnostics_report_id">Report ID: %s</string>

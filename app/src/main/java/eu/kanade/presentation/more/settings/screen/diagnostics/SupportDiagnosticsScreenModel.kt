@@ -84,22 +84,28 @@ class SupportDiagnosticsScreenModel(
         screenModelScope.launchIO { refresh() }
     }
 
+    /** Builds the redacted report exactly as it would be sent or reviewed on GitHub. */
+    fun buildReport(): DiagnosticReport {
+        val state = mutableState.value
+        return DiagnosticReport(
+            title = state.title.trim(),
+            description = state.description.trim(),
+            category = state.category,
+            createdAt = OffsetDateTime.now(ZoneId.systemDefault()).toString(),
+            device = state.device ?: collector.deviceSnapshot(),
+            appConfiguration = state.appConfiguration,
+            logs = if (state.includeLogs) state.logs else null,
+            lastCrash = state.lastCrash,
+        )
+    }
+
     fun submit() {
         val state = mutableState.value
         if (!state.canSubmit) return
         mutableState.update { it.copy(submission = SubmissionState.Sending) }
 
         screenModelScope.launchIO {
-            val report = DiagnosticReport(
-                title = state.title.trim(),
-                description = state.description.trim(),
-                category = state.category,
-                createdAt = OffsetDateTime.now(ZoneId.systemDefault()).toString(),
-                device = state.device ?: collector.deviceSnapshot(),
-                appConfiguration = state.appConfiguration,
-                logs = if (state.includeLogs) state.logs else null,
-                lastCrash = state.lastCrash,
-            )
+            val report = buildReport()
             val result = submitter.submit(report)
             mutableState.update {
                 it.copy(
