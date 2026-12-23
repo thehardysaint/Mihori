@@ -1,0 +1,124 @@
+package eu.kanade.presentation.more.settings.screen
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import cafe.adriel.voyager.navigator.LocalNavigator
+import cafe.adriel.voyager.navigator.currentOrThrow
+import eu.kanade.domain.source.service.SourceOrder
+import eu.kanade.domain.source.service.SourcePreferences
+import eu.kanade.presentation.components.AppBar
+import eu.kanade.presentation.util.Screen
+import tachiyomi.domain.source.service.SourceManager
+import tachiyomi.i18n.kmk.KMR
+import tachiyomi.presentation.core.components.material.Scaffold
+import tachiyomi.presentation.core.i18n.stringResource
+import uy.kohesive.injekt.Injekt
+import uy.kohesive.injekt.api.get
+
+/**
+ * Reorders every visible source. The saved order also sets search priority.
+ */
+class SourceOrderScreen : Screen() {
+
+    @Composable
+    override fun Content() {
+        val navigator = LocalNavigator.currentOrThrow
+        val preferences = remember { Injekt.get<SourcePreferences>() }
+        val sourceManager = remember { Injekt.get<SourceManager>() }
+        val allSources = remember { sourceManager.getVisibleSources() }
+
+        var ordered by remember {
+            mutableStateOf(SourceOrder.apply(allSources, preferences.sourceOrder.get()) { it.id })
+        }
+
+        LaunchedEffect(ordered) {
+            preferences.sourceOrder.set(SourceOrder.encode(ordered.map { it.id }))
+        }
+
+        fun move(from: Int, to: Int) {
+            if (to !in ordered.indices) return
+            ordered = ordered.toMutableList().apply { add(to, removeAt(from)) }
+        }
+
+        Scaffold(
+            topBar = {
+                AppBar(
+                    title = stringResource(KMR.strings.pref_source_order),
+                    navigateUp = navigator::pop,
+                    actions = {
+                        TextButton(
+                            onClick = { ordered = allSources.sortedBy { it.name.lowercase() } },
+                        ) {
+                            Text(text = stringResource(KMR.strings.source_order_reset))
+                        }
+                    },
+                )
+            },
+        ) { paddingValues ->
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues),
+            ) {
+                itemsIndexed(ordered, key = { _, source -> source.id }) { index, source ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = "${index + 1}",
+                            style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier.width(32.dp),
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = source.name,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            if (source.lang.isNotBlank()) {
+                                Text(
+                                    text = source.lang,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                        IconButton(onClick = { move(index, index - 1) }, enabled = index > 0) {
+                            Icon(Icons.Outlined.KeyboardArrowUp, contentDescription = null)
+                        }
+                        IconButton(onClick = { move(index, index + 1) }, enabled = index < ordered.lastIndex) {
+                            Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = null)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

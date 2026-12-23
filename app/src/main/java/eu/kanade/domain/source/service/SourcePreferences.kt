@@ -37,6 +37,14 @@ class SourcePreferences(
         emptySet(),
     )
 
+    // KMK -->
+    /** Show the sources in the user's own order instead of the grouped default list. */
+    val useManualSourceOrder: Preference<Boolean> = preferenceStore.getBoolean("use_manual_source_order", false)
+
+    /** Comma-separated source IDs, first = highest priority. See [SourceOrder]. */
+    val sourceOrder: Preference<String> = preferenceStore.getString("source_order", "")
+    // KMK <--
+
     val lastUsedSource: Preference<Long> = preferenceStore.getLong(
         Preference.appStateKey("last_catalogue_source"),
         -1,

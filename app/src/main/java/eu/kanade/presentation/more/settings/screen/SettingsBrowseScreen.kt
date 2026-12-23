@@ -67,6 +67,16 @@ object SettingsBrowseScreen : SearchableSettings {
                         subtitle = stringResource(KMR.strings.pref_source_related_mangas_summary),
                     ),
                     Preference.PreferenceItem.SwitchPreference(
+                        preference = sourcePreferences.useManualSourceOrder,
+                        title = stringResource(KMR.strings.pref_use_manual_source_order),
+                        subtitle = stringResource(KMR.strings.pref_use_manual_source_order_summary),
+                    ),
+                    Preference.PreferenceItem.TextPreference(
+                        title = stringResource(KMR.strings.pref_source_order),
+                        subtitle = stringResource(KMR.strings.pref_source_order_summary),
+                        onClick = { navigator.push(SourceOrderScreen()) },
+                    ),
+                    Preference.PreferenceItem.SwitchPreference(
                         preference = uiPreferences.expandRelatedMangas,
                         title = stringResource(KMR.strings.pref_expand_related_mangas),
                         subtitle = stringResource(KMR.strings.pref_expand_related_mangas_summary),

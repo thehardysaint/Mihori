@@ -282,6 +282,13 @@
     <string name="launch_background_light">Light</string>
     <string name="launch_background_custom">Custom (launch color)</string>
 
+    <!-- Source order -->
+    <string name="pref_use_manual_source_order">Manual source order</string>
+    <string name="pref_use_manual_source_order_summary">Arrange sources yourself; the order is also used for search priority</string>
+    <string name="pref_source_order">Source order</string>
+    <string name="pref_source_order_summary">Choose which source comes first, second, and so on</string>
+    <string name="source_order_reset">Reset</string>
+
     <!-- Extensions -->
     <string name="pref_sandbox_extensions">Sandbox extensions</string>
     <string name="pref_sandbox_extensions_summary">Install extensions inside Mihori\'s private storage. They stay invisible to other apps and need no system install permission.</string>

@@ -13,6 +13,7 @@ import eu.kanade.domain.source.interactor.ToggleExcludeFromDataSaver
 import eu.kanade.domain.source.interactor.ToggleSource
 import eu.kanade.domain.source.interactor.ToggleSourcePin
 import eu.kanade.domain.source.model.installedExtension
+import eu.kanade.domain.source.service.SourceOrder
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.source.service.SourcePreferences.DataSaver
 import eu.kanade.domain.ui.UiPreferences
@@ -123,6 +124,26 @@ class SourcesScreenModel(
             .filter { !nsfwOnly || it.installedExtension?.isNsfw != false }
             .filter(queryFilter(searchQuery))
         // KMK <--
+
+        // KMK -->
+        // Manual order: one flat list in the user's order, no language/pinned grouping.
+        if (sourcePreferences.useManualSourceOrder.get()) {
+            val ordered = SourceOrder.apply(sources, sourcePreferences.sourceOrder.get()) { it.id }
+            mutableState.update { state ->
+                state.copy(
+                    isLoading = false,
+                    items = ordered.map { SourceUiModel.Item(it) }.toImmutableList(),
+                    categories = categories
+                        .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it })
+                        .toImmutableList(),
+                    showPin = showPin,
+                    showLatest = showLatest,
+                )
+            }
+            return
+        }
+        // KMK <--
+
         mutableState.update { state ->
             val map = TreeMap<String, MutableList<Source>> { d1, d2 ->
                 // Sources without a lang defined will be placed at the end

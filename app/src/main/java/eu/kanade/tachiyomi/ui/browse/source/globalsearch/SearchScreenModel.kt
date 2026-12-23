@@ -5,6 +5,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.produceState
 import cafe.adriel.voyager.core.model.StateScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
+import eu.kanade.domain.source.service.SourceOrder
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.presentation.util.ioCoroutineScope
 import eu.kanade.tachiyomi.extension.ExtensionManager
@@ -122,6 +123,14 @@ abstract class SearchScreenModel(
     }
 
     open fun getEnabledSources(): List<Source> {
+        // KMK -->
+        // Manual source order doubles as search priority.
+        val manualOrder = if (preferences.useManualSourceOrder.get()) {
+            SourceOrder.indexMap(preferences.sourceOrder.get())
+        } else {
+            emptyMap()
+        }
+        // KMK <--
         return sourceManager.getVisibleSources()
             // KMK -->
             .filter { it.lang in enabledLanguages && it.id !in disabledSourceIds }
@@ -131,6 +140,7 @@ abstract class SearchScreenModel(
                     // KMK -->
                     // Runs on the main thread each time the search screen recomposes, through hasPinnedSources()
                     { !it.isPinned },
+                    { manualOrder[it.id] ?: Int.MAX_VALUE },
                     { it.sortName },
                     // KMK <--
                 ),
