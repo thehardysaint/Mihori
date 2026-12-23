@@ -65,7 +65,10 @@ internal class ExtensionApi {
         val blacklistEnabled = sourcePreferences.enableSourceBlacklist.get()
         // SY <--
 
-        val installedExtensions = ExtensionLoader.loadExtensions(context)
+        // KMK -->
+        // APK parsing and signature verification are expensive: never do them on the main thread.
+        val installedExtensions = withIOContext { ExtensionLoader.loadExtensions(context) }
+        // KMK <--
             .filterIsInstance<LoadResult.Success>()
             .map { it.extension }
             // SY -->
