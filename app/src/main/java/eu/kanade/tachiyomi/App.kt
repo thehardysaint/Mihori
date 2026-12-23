@@ -84,6 +84,7 @@ import logcat.LogPriority
 import logcat.LogcatLogger
 import mihon.core.migration.Migrator
 import mihon.core.migration.migrations.migrations
+import mihon.feature.profile.ProfileBootstrap
 import mihon.telemetry.TelemetryConfig
 import org.conscrypt.Conscrypt
 import tachiyomi.core.common.i18n.stringResource
@@ -136,6 +137,11 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
             if (packageName != process) WebView.setDataDirectorySuffix(process)
         }
 
+        // KMK -->
+        // Read (or create) the profile registry before any singleton resolves paths.
+        val profileInitResult = ProfileBootstrap.initialize(this)
+        // KMK <--
+
         Injekt.importModule(PreferenceModule(this))
         Injekt.importModule(AppModule(this))
         Injekt.importModule(DomainModule())
@@ -160,6 +166,10 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
             LogcatLogger.loggers += XLogLogcatLogger() // SY Redirect Logcat to XLog
             LogcatLogger.loggers += AndroidLogcatLogger(minLogPriority)
         }
+
+        // KMK -->
+        logcat { "Profiles: $profileInitResult" }
+        // KMK <--
 
         setupNotificationChannels()
 
