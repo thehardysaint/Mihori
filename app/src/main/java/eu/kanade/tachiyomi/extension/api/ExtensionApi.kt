@@ -68,7 +68,7 @@ internal class ExtensionApi {
         // KMK -->
         // APK parsing and signature verification are expensive: never do them on the main thread.
         val installedExtensions = withIOContext { ExtensionLoader.loadExtensions(context) }
-        // KMK <--
+            // KMK <--
             .filterIsInstance<LoadResult.Success>()
             .map { it.extension }
             // SY -->

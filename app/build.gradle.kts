@@ -30,8 +30,8 @@ android {
     defaultConfig {
         applicationId = "app.mihori"
 
-        versionCode = 103
-        versionName = "1.0.3"
+        versionCode = 102
+        versionName = "1.0.2"
 
         buildConfigField("String", "COMMIT_COUNT", "\"${getLatestCommitCount()}\"")
         buildConfigField("String", "COMMIT_SHA", "\"${getLatestCommitSha()}\"")
