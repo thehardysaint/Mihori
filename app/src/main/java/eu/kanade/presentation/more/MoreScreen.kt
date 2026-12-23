@@ -5,6 +5,7 @@ import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import eu.kanade.presentation.more.settings.widget.SwitchPreferenceWidget
@@ -240,7 +242,7 @@ fun MoreScreen(
             }
             // KMK -->
             item {
-                Sponsor()
+                DailyQuote()
             }
             // KMK <--
         }
@@ -249,53 +251,39 @@ fun MoreScreen(
 
 // KMK -->
 @Composable
-fun Sponsor() {
-    val context = LocalContext.current
-    Row(
+fun DailyQuote() {
+    val quote = remember { MihoriQuotes.forDate() }
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(bottom = MaterialTheme.padding.medium),
-        horizontalArrangement = Arrangement.Center,
+            .padding(horizontal = 24.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        TextButton(
-            onClick = { context.openInBrowser(Constants.SPONSOR) },
-            modifier = Modifier
-                .border(
-                    width = 2.dp,
-                    color = MaterialTheme.colorScheme.primary,
-                    shape = MaterialTheme.shapes.small,
-                ),
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Favorite,
-                    contentDescription = stringResource(KMR.strings.sponsor_me),
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-                Spacer(Modifier.width(4.dp))
-                Text(
-                    text = stringResource(KMR.strings.sponsor_me),
-                    color = MaterialTheme.colorScheme.primary,
-                    style = MaterialTheme.typography.labelLarge,
-                )
-            }
-        }
+        Text(
+            text = "\u201C$quote\u201D",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            text = "Mihori",
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(top = 6.dp),
+        )
     }
 }
 
 @PreviewLightDark
 @Composable
-private fun SponsorPreview() {
+private fun DailyQuotePreview() {
     TachiyomiPreviewTheme {
         Surface(
-            modifier = Modifier
-                .fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
             color = MaterialTheme.colorScheme.surface,
             shadowElevation = 0.dp,
         ) {
-            Sponsor()
+            DailyQuote()
         }
     }
 }

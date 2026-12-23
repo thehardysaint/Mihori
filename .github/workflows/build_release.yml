@@ -249,8 +249,6 @@ jobs:
             ##### Other
             ${{ needs.prepare-build.outputs.OTHER_LOGS }}
 
-            ##### Based on
-
             **Full Changelog**: [thehardysaint/Mihori@${{ needs.prepare-build.outputs.PREV_TAG_NAME }}...${{ needs.prepare-build.outputs.VERSION_TAG }}](https://github.com/thehardysaint/Mihori/compare/${{ needs.prepare-build.outputs.PREV_TAG_NAME }}...${{ needs.prepare-build.outputs.VERSION_TAG }})
 
             <!-->
