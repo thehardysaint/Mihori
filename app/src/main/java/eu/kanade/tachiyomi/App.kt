@@ -85,6 +85,7 @@ import logcat.LogcatLogger
 import mihon.core.migration.Migrator
 import mihon.core.migration.migrations.migrations
 import mihon.feature.profile.ProfileBootstrap
+import mihon.feature.profile.ProfileRuntime
 import mihon.telemetry.TelemetryConfig
 import org.conscrypt.Conscrypt
 import tachiyomi.core.common.i18n.stringResource
@@ -131,16 +132,24 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
             Security.insertProviderAt(Conscrypt.newProvider(), 1)
         }
 
-        // Avoid potential crashes
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            val process = getProcessName()
-            if (packageName != process) WebView.setDataDirectorySuffix(process)
-        }
-
         // KMK -->
         // Read (or create) the profile registry before any singleton resolves paths.
         val profileInitResult = ProfileBootstrap.initialize(this)
         // KMK <--
+
+        // Avoid potential crashes
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val process = getProcessName()
+            if (packageName != process) {
+                WebView.setDataDirectorySuffix(process)
+            } else {
+                // KMK -->
+                // The default profile keeps the legacy WebView data; new profiles get their own.
+                val profile = ProfileRuntime.current(this).profile
+                if (!profile.isDefault) WebView.setDataDirectorySuffix("profile_${profile.id}")
+                // KMK <--
+            }
+        }
 
         Injekt.importModule(PreferenceModule(this))
         Injekt.importModule(AppModule(this))
@@ -291,7 +300,7 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
 
             diskCache(
                 DiskCache.Builder()
-                    .directory(context.cacheDir.resolve("image_cache"))
+                    .directory(ProfileRuntime.current(context).imageCacheDir)
                     .maxSizePercent(0.02)
                     .build(),
             )

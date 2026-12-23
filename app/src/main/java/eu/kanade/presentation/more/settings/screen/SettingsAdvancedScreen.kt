@@ -39,6 +39,7 @@ import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.advanced.ClearDatabaseScreen
 import eu.kanade.presentation.more.settings.screen.debug.DebugInfoScreen
+import eu.kanade.presentation.more.settings.screen.profile.ProfileSettingsScreen
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import eu.kanade.tachiyomi.data.download.DownloadCache
@@ -129,6 +130,13 @@ object SettingsAdvancedScreen : SearchableSettings {
         // SY <--
 
         return listOf(
+            // KMK -->
+            Preference.PreferenceItem.TextPreference(
+                title = stringResource(KMR.strings.pref_category_profiles),
+                subtitle = stringResource(KMR.strings.pref_profiles_summary),
+                onClick = { navigator.push(ProfileSettingsScreen()) },
+            ),
+            // KMK <--
             Preference.PreferenceItem.TextPreference(
                 title = stringResource(MR.strings.pref_dump_crash_logs),
                 subtitle = stringResource(MR.strings.pref_dump_crash_logs_summary),

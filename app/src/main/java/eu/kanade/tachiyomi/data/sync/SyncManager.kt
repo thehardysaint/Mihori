@@ -22,6 +22,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.protobuf.ProtoBuf
 import logcat.LogPriority
 import logcat.logcat
+import mihon.feature.profile.ProfileRuntime
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.util.system.logcat
 import tachiyomi.data.Chapters
@@ -279,7 +280,9 @@ class SyncManager(
     // KMK <--
 
     private fun writeSyncDataToCache(context: Context, backup: Backup): Uri? {
-        val cacheFile = File(context.cacheDir, "tachiyomi_sync_data.proto.gz")
+        // KMK -->
+        val cacheFile = ProfileRuntime.current(context).syncTempFile
+        // KMK <--
         return try {
             cacheFile.outputStream().use { output ->
                 output.write(ProtoBuf.encodeToByteArray(Backup.serializer(), backup))

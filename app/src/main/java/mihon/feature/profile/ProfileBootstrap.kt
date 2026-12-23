@@ -20,7 +20,13 @@ object ProfileBootstrap {
             legacyDatabaseNames = listOf("tachiyomi.db", CbzCrypto.DATABASE_NAME),
             legacyPreferencesFileName = "${context.packageName}_preferences.xml",
         ).initialize()
+        // A marker means the previous switch was interrupted; the registry already points at the
+        // new profile (written last), so the switch is complete and only the marker needs clearing.
+        File(context.filesDir, SWITCHING_MARKER).takeIf { it.isFile }?.delete()
+        ProfileRuntime.initialize(context)
         lastResult = result
         return result
     }
+
+    const val SWITCHING_MARKER = "profiles.switching"
 }

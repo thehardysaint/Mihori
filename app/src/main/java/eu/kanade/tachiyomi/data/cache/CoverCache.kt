@@ -2,6 +2,7 @@ package eu.kanade.tachiyomi.data.cache
 
 import android.content.Context
 import eu.kanade.tachiyomi.util.storage.DiskUtil
+import mihon.feature.profile.ProfileRuntime
 import tachiyomi.domain.manga.model.Manga
 import java.io.File
 import java.io.IOException
@@ -99,7 +100,8 @@ class CoverCache(private val context: Context) {
     }
 
     private fun getCacheDir(dir: String): File {
-        return context.getExternalFilesDir(dir)
-            ?: File(context.filesDir, dir).also { it.mkdirs() }
+        // KMK -->
+        return ProfileRuntime.current(context).coverDir(dir)
+        // KMK <--
     }
 }

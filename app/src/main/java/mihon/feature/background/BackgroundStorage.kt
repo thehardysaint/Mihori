@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import mihon.feature.profile.ProfileRuntime
 import java.io.File
 
 /**
@@ -15,7 +16,9 @@ import java.io.File
 class BackgroundStorage(private val context: Context) {
 
     private val directory: File
-        get() = File(context.filesDir, "backgrounds").apply { mkdirs() }
+        // KMK -->
+        get() = ProfileRuntime.current(context).backgroundDir.apply { mkdirs() }
+    // KMK <--
 
     sealed interface Result {
         data class Success(val file: File) : Result

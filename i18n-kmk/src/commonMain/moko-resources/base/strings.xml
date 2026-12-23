@@ -313,6 +313,33 @@
     <string name="background_preset_save">Save</string>
     <string name="background_preset_apply">Apply</string>
     <string name="background_preset_clear">Clear</string>
+
+    <!-- Profiles -->
+    <string name="pref_category_profiles">Profiles</string>
+    <string name="pref_profiles_summary">Separate libraries, settings, extensions and covers</string>
+    <string name="profile_active">Active</string>
+    <string name="profile_default_badge">Default</string>
+    <string name="profile_switch">Switch</string>
+    <string name="profile_add">Add profile</string>
+    <string name="profile_rename">Rename</string>
+    <string name="profile_delete">Delete</string>
+    <string name="profile_name">Profile name</string>
+    <string name="profile_color">Color</string>
+    <string name="profile_save">Save</string>
+    <string name="profile_cancel">Cancel</string>
+    <string name="profile_delete_title">Delete profile?</string>
+    <string name="profile_delete_message">This deletes the profile\'s library, settings, extensions and covers. Downloaded files are kept.</string>
+    <string name="profile_switch_title">Switch profile?</string>
+    <string name="profile_switch_message">The app will restart to load the other profile.</string>
+    <string name="profile_restarting">Restarting…</string>
+    <string name="profile_error_registry">Could not save the profile list</string>
+    <string name="profile_error_empty_name">Enter a name</string>
+    <string name="profile_error_duplicate_name">That name is already used</string>
+    <string name="profile_error_active">Switch away from this profile first</string>
+    <string name="profile_error_default">The default profile cannot be deleted</string>
+    <string name="profile_error_last">At least one profile is required</string>
+    <string name="profile_error_not_found">Profile not found</string>
+    <string name="profile_system_extensions_note">Installed extensions are shared by every profile; each profile keeps its own enabled list.</string>
     <string name="background_scope">Where to show it</string>
     <string name="background_scope_all">All screens</string>
     <string name="background_scope_tabs">Library, Browse and More only</string>

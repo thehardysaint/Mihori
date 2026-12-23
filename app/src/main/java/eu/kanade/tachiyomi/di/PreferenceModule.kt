@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.di
 
 import android.app.Application
+import android.content.Context
 import eu.kanade.domain.base.BasePreferences
 import eu.kanade.domain.connections.service.ConnectionsPreferences
 import eu.kanade.domain.source.service.SourcePreferences
@@ -12,6 +13,7 @@ import eu.kanade.tachiyomi.core.security.SecurityPreferences
 import eu.kanade.tachiyomi.network.NetworkPreferences
 import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import mihon.feature.background.BackgroundPreferences
+import mihon.feature.profile.ProfileRuntime
 import tachiyomi.core.common.preference.AndroidPreferenceStore
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.storage.AndroidStorageFolderProvider
@@ -30,7 +32,14 @@ class PreferenceModule(val app: Application) : InjektModule {
 
     override fun InjektRegistrar.registerInjectables() {
         addSingletonFactory<PreferenceStore> {
-            AndroidPreferenceStore(app)
+            // KMK -->
+            val preferencesName = ProfileRuntime.current(app).preferencesName
+            if (preferencesName == null) {
+                AndroidPreferenceStore(app)
+            } else {
+                AndroidPreferenceStore(app, app.getSharedPreferences(preferencesName, Context.MODE_PRIVATE))
+            }
+            // KMK <--
         }
 
         // KMK -->
