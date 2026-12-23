@@ -13,15 +13,25 @@ import androidx.activity.compose.setContent
 import androidx.annotation.MenuRes
 import androidx.appcompat.R
 import androidx.appcompat.widget.PopupMenu
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionContext
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import eu.kanade.presentation.theme.TachiyomiTheme
+import mihon.feature.background.BackgroundPreferences
+import mihon.feature.background.BackgroundType
+import mihon.feature.background.MihoriAppBackground
+import mihon.feature.background.withBackgroundAlpha
+import uy.kohesive.injekt.Injekt
+import uy.kohesive.injekt.api.get
 
 inline fun ComponentActivity.setComposeContent(
     parent: CompositionContext? = null,
@@ -29,11 +39,31 @@ inline fun ComponentActivity.setComposeContent(
 ) {
     setContent(parent) {
         TachiyomiTheme {
+            // KMK -->
+            val backgroundPreferences = remember { Injekt.get<BackgroundPreferences>() }
+            val hasBackground = backgroundPreferences.type.get() != BackgroundType.NONE
+            val cardOpacity = backgroundPreferences.cardOpacity.get() / 100f
+            // KMK <--
             CompositionLocalProvider(
                 LocalTextStyle provides MaterialTheme.typography.bodySmall,
                 LocalContentColor provides MaterialTheme.colorScheme.onBackground,
             ) {
-                content()
+                // KMK -->
+                Box(modifier = Modifier.fillMaxSize()) {
+                    if (hasBackground) {
+                        MihoriAppBackground(preferences = backgroundPreferences)
+                    }
+                    MaterialTheme(
+                        colorScheme = if (hasBackground) {
+                            MaterialTheme.colorScheme.withBackgroundAlpha(cardOpacity)
+                        } else {
+                            MaterialTheme.colorScheme
+                        },
+                    ) {
+                        content()
+                    }
+                }
+                // KMK <--
             }
         }
     }

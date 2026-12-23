@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
+import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -112,6 +113,25 @@ fun MihoriAppBackground(
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = scrim)))
         }
     }
+}
+
+/**
+ * Makes the app surfaces translucent so the background shows through. At 1.0 (the default)
+ * nothing changes. A floor keeps text readable even at the lowest setting.
+ */
+fun ColorScheme.withBackgroundAlpha(alpha: Float): ColorScheme {
+    if (alpha >= 1f) return this
+    val a = alpha.coerceIn(0.35f, 1f)
+    return copy(
+        background = background.copy(alpha = a),
+        surface = surface.copy(alpha = a),
+        surfaceVariant = surfaceVariant.copy(alpha = a),
+        surfaceContainerLowest = surfaceContainerLowest.copy(alpha = a),
+        surfaceContainerLow = surfaceContainerLow.copy(alpha = a),
+        surfaceContainer = surfaceContainer.copy(alpha = a),
+        surfaceContainerHigh = surfaceContainerHigh.copy(alpha = a),
+        surfaceContainerHighest = surfaceContainerHighest.copy(alpha = a),
+    )
 }
 
 private const val READABILITY_SCRIM = 0.15f
