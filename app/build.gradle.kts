@@ -339,6 +339,11 @@ dependencies {
 
     // ZXing Android Embedded
     implementation(sylibs.zxing.android.embedded)
+
+    // KMK -->
+    // Animated GIF/WebP app backgrounds
+    implementation(libs.coil.gif)
+    // KMK <--
 }
 
 androidComponents {

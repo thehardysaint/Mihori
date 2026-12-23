@@ -282,6 +282,34 @@
     <string name="launch_background_light">Light</string>
     <string name="launch_background_custom">Custom (launch color)</string>
 
+    <!-- App background -->
+    <string name="pref_category_background">App background</string>
+    <string name="pref_background_summary">Color, gradient, image or GIF behind the app</string>
+    <string name="background_type">Background type</string>
+    <string name="background_type_none">None (default)</string>
+    <string name="background_type_color">Solid color</string>
+    <string name="background_type_gradient">Gradient</string>
+    <string name="background_type_image">Image</string>
+    <string name="background_type_gif">Animated GIF/WebP</string>
+    <string name="background_color">Color</string>
+    <string name="background_pick_image">Pick image</string>
+    <string name="background_pick_gif">Pick animated image</string>
+    <string name="background_dim">Dim</string>
+    <string name="background_blur">Blur</string>
+    <string name="background_brightness">Brightness</string>
+    <string name="background_saturation">Saturation</string>
+    <string name="background_opacity">Background opacity</string>
+    <string name="background_card_opacity">Card opacity</string>
+    <string name="background_scope">Where to show it</string>
+    <string name="background_scope_all">All screens</string>
+    <string name="background_scope_tabs">Library, Browse and More only</string>
+    <string name="background_readability">Automatic readability scrim</string>
+    <string name="background_reader">Show in the reader (not recommended)</string>
+    <string name="background_reset">Reset to default</string>
+    <string name="background_import_too_large">That file is too large</string>
+    <string name="background_import_broken">That file is broken or not an image</string>
+    <string name="background_import_failed">Could not import that file</string>
+
     <!-- Source order -->
     <string name="pref_use_manual_source_order">Manual source order</string>
     <string name="pref_use_manual_source_order_summary">Arrange sources yourself; the order is also used for search priority</string>
