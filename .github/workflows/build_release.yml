@@ -40,11 +40,15 @@ jobs:
 
       - name: Get previous release
         id: last_release
-        uses: InsonusK/get-latest-release@7a9ff16c8c6b7ead5d71c0f1cc61f2703170eade # v1.1.0
-        with:
-          myToken: ${{ github.token }}
-          exclude_types: "draft|prerelease"
-          view_top: 1
+        run: |
+          # Use the nearest tag reachable from the parent commit. The release API can lag or
+          # return an older release, which made the changelog list already-released commits.
+          prev_tag=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)
+          if [ -z "$prev_tag" ]; then
+            prev_tag=$(git rev-list --max-parents=0 HEAD | head -n1)
+          fi
+          echo "tag_name=$prev_tag"
+          echo "tag_name=$prev_tag" >> "$GITHUB_OUTPUT"
 
       - name: Curren commit
         id: current_commit
