@@ -20,7 +20,7 @@ class ProfileInitializer(
 ) {
     sealed interface Result {
         data class AlreadyInitialized(val state: ProfileRegistryState) : Result
-        data class Created(val state: ProfileRegistryState, val backupDir: File?) : Result
+        data class Created(val state: ProfileRegistryState) : Result
         data class Failed(val reason: String) : Result
     }
 
@@ -32,7 +32,6 @@ class ProfileInitializer(
             is ProfileRegistry.LoadResult.Corrupt -> registry.quarantine(clock())
         }
 
-        val backupDir = backupLegacyData()
         val now = clock()
         val state = ProfileRegistryState(
             activeProfileId = Profile.DEFAULT_ID,
@@ -47,13 +46,17 @@ class ProfileInitializer(
         )
         return try {
             registry.write(state)
-            Result.Created(state, backupDir)
+            Result.Created(state)
         } catch (e: Exception) {
             Result.Failed(e.message ?: "could not write the profile registry")
         }
     }
 
-    private fun backupLegacyData(): File? {
+    /**
+     * Copies the legacy database and preferences aside. Meant to run on a background thread:
+     * the registry already points at the untouched legacy paths, so this is only a safety copy.
+     */
+    fun backupLegacyData(): File? {
         val sources = buildList {
             legacyDatabaseNames.map { File(databasesDir, it) }.forEach { if (it.isFile) add(it) }
             File(sharedPrefsDir, legacyPreferencesFileName).takeIf { it.isFile }?.let(::add)
