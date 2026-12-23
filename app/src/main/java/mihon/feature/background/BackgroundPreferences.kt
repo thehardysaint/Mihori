@@ -41,7 +41,7 @@ class BackgroundPreferences(preferenceStore: PreferenceStore) {
     val positionY: Preference<Int> = preferenceStore.getInt("pref_bg_position_y", 0)
     val parallax: Preference<Boolean> = preferenceStore.getBoolean("pref_bg_parallax", false)
 
-    val cardOpacity: Preference<Int> = preferenceStore.getInt("pref_bg_card_opacity", 100)
+    val cardOpacity: Preference<Int> = preferenceStore.getInt("pref_bg_card_opacity", 70)
     val topBarOpacity: Preference<Int> = preferenceStore.getInt("pref_bg_top_bar_opacity", 100)
     val bottomBarOpacity: Preference<Int> = preferenceStore.getInt("pref_bg_bottom_bar_opacity", 100)
 

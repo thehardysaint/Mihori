@@ -103,7 +103,7 @@ inline fun ComponentActivity.setComposeContent(
                     if (hasBackground && backgroundPreferences != null) {
                         MihoriAppBackground(
                             preferences = backgroundPreferences,
-                            parallaxOffset = parallax.value,
+                            parallaxOffset = { parallax.value },
                         )
                     }
                     MaterialTheme(

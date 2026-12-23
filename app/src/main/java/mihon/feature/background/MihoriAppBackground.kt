@@ -59,13 +59,14 @@ import androidx.compose.ui.graphics.ColorMatrix as ComposeColorMatrix
  * Draws the configured background with its adjustments. Purely visual: it never throws on a
  * missing or broken file, it just draws the fallback color.
  *
- * @param parallaxOffset scroll-driven offset in pixels, only used when parallax is enabled.
+ * @param parallaxOffset scroll-driven offset in pixels, only used when parallax is enabled. It is a
+ * lambda so it can be read in the draw/layer phase without recomposing on every scroll frame.
  */
 @Composable
 fun MihoriAppBackground(
     preferences: BackgroundPreferences,
     modifier: Modifier = Modifier,
-    parallaxOffset: Offset = Offset.Zero,
+    parallaxOffset: () -> Offset = { Offset.Zero },
 ) {
     val type = preferences.type.get()
     if (type == BackgroundType.NONE) return
@@ -81,7 +82,7 @@ fun MihoriAppBackground(
     val offsetX = preferences.positionX.get() / 100f
     val offsetY = preferences.positionY.get() / 100f
     val fit = preferences.fit.get()
-    val parallax = if (preferences.parallax.get()) parallaxOffset else Offset.Zero
+    val parallaxEnabled = preferences.parallax.get()
     val file = preferences.imagePath.get().takeIf { it.isNotBlank() }?.let(::File)?.takeIf { it.isFile }
 
     val playing = rememberIsResumed()
@@ -130,7 +131,8 @@ fun MihoriAppBackground(
                         zoom = zoom,
                         offsetX = offsetX,
                         offsetY = offsetY,
-                        parallax = parallax,
+                        parallaxEnabled = parallaxEnabled,
+                        parallax = parallaxOffset,
                         saturation = saturation,
                         speed = speed,
                         playing = playing,
@@ -149,10 +151,11 @@ fun MihoriAppBackground(
                         modifier = Modifier
                             .fillMaxSize()
                             .graphicsLayer {
+                                val p = if (parallaxEnabled) parallaxOffset() else Offset.Zero
                                 scaleX = zoom
                                 scaleY = zoom
-                                translationX = offsetX * size.width + parallax.x
-                                translationY = offsetY * size.height + parallax.y
+                                translationX = offsetX * size.width + p.x
+                                translationY = offsetY * size.height + p.y
                             },
                     )
                 } else {
@@ -162,7 +165,8 @@ fun MihoriAppBackground(
                         zoom = zoom,
                         offsetX = offsetX,
                         offsetY = offsetY,
-                        parallax = parallax,
+                        parallaxEnabled = parallaxEnabled,
+                        parallax = parallaxOffset,
                         saturation = saturation,
                         // RenderEffect needs Android 12+, so older versions get a blurred copy.
                         preBlur = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) blur else 0,
@@ -189,7 +193,8 @@ private fun StillBackground(
     zoom: Float,
     offsetX: Float,
     offsetY: Float,
-    parallax: Offset,
+    parallaxEnabled: Boolean,
+    parallax: () -> Offset,
     saturation: Float,
     preBlur: Int,
 ) {
@@ -207,10 +212,11 @@ private fun StillBackground(
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer {
+                    val p = if (parallaxEnabled) parallax() else Offset.Zero
                     scaleX = zoom
                     scaleY = zoom
-                    translationX = offsetX * size.width + parallax.x
-                    translationY = offsetY * size.height + parallax.y
+                    translationX = offsetX * size.width + p.x
+                    translationY = offsetY * size.height + p.y
                 },
         )
     }
@@ -224,7 +230,8 @@ private fun GifBackground(
     zoom: Float,
     offsetX: Float,
     offsetY: Float,
-    parallax: Offset,
+    parallaxEnabled: Boolean,
+    parallax: () -> Offset,
     saturation: Float,
     speed: Float,
     playing: Boolean,
@@ -232,7 +239,7 @@ private fun GifBackground(
 ) {
     val movie = remember(file) { runCatching { Movie.decodeFile(file.absolutePath) }.getOrNull() }
     if (movie == null || movie.width() <= 0 || movie.height() <= 0) {
-        StillBackground(file, fit, zoom, offsetX, offsetY, parallax, saturation, preBlur = 0)
+        StillBackground(file, fit, zoom, offsetX, offsetY, parallaxEnabled, parallax, saturation, preBlur = 0)
         return
     }
 
@@ -262,10 +269,11 @@ private fun GifBackground(
         drawIntoCanvas { canvas ->
             val native = canvas.nativeCanvas
             val save = native.saveLayer(null, paint)
+            val p = if (parallaxEnabled) parallax() else Offset.Zero
             val scale = max(size.width / movie.width(), size.height / movie.height()) * zoom
             native.translate(
-                size.width / 2f + offsetX * size.width + parallax.x,
-                size.height / 2f + offsetY * size.height + parallax.y,
+                size.width / 2f + offsetX * size.width + p.x,
+                size.height / 2f + offsetY * size.height + p.y,
             )
             native.scale(scale, scale)
             native.translate(-movie.width() / 2f, -movie.height() / 2f)
