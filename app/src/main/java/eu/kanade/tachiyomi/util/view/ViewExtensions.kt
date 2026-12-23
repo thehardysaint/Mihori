@@ -40,9 +40,13 @@ inline fun ComponentActivity.setComposeContent(
     setContent(parent) {
         TachiyomiTheme {
             // KMK -->
-            val backgroundPreferences = remember { Injekt.get<BackgroundPreferences>() }
-            val hasBackground = backgroundPreferences.type.get() != BackgroundType.NONE
-            val cardOpacity = backgroundPreferences.cardOpacity.get() / 100f
+            // Not every activity (e.g. the crash handler's process) has the full DI scope.
+            val backgroundPreferences = remember {
+                runCatching { Injekt.get<BackgroundPreferences>() }.getOrNull()
+            }
+            val hasBackground = backgroundPreferences?.type?.get() != null &&
+                backgroundPreferences.type.get() != BackgroundType.NONE
+            val cardOpacity = (backgroundPreferences?.cardOpacity?.get() ?: 100) / 100f
             // KMK <--
             CompositionLocalProvider(
                 LocalTextStyle provides MaterialTheme.typography.bodySmall,
@@ -50,7 +54,7 @@ inline fun ComponentActivity.setComposeContent(
             ) {
                 // KMK -->
                 Box(modifier = Modifier.fillMaxSize()) {
-                    if (hasBackground) {
+                    if (hasBackground && backgroundPreferences != null) {
                         MihoriAppBackground(preferences = backgroundPreferences)
                     }
                     MaterialTheme(
