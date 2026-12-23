@@ -123,38 +123,319 @@
         </activity>
 
         <!-- KMK -->
-        <!-- Launcher entries: exactly one alias is enabled at a time (see AppIconManager). -->
-        <activity-alias
-            android:name=".ui.main.MainActivityDefault"
-            android:enabled="true"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher"
-            android:label="@string/app_name"
-            android:roundIcon="@mipmap/ic_launcher"
-            android:targetActivity=".ui.main.MainActivity"
-            android:theme="@style/Theme.Tachiyomi.SplashScreen">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
-
-        <activity-alias
-            android:name=".ui.main.MainActivityDark"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_dark"
-            android:label="@string/app_name"
-            android:roundIcon="@mipmap/ic_launcher_dark"
-            android:targetActivity=".ui.main.MainActivity"
-            android:theme="@style/Theme.Tachiyomi.SplashScreen">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity-alias>
+        <!-- Launcher entries: exactly one alias is enabled at a time (see AppIcon.kt). -->
+    <activity-alias
+        android:name="eu.kanade.tachiyomi.IconClassicRinged"
+        android:targetActivity=".ui.main.MainActivity"
+        android:icon="@mipmap/ic_mihori_classic_ringed"
+        android:roundIcon="@mipmap/ic_mihori_classic_ringed"
+        android:enabled="true"
+        android:exported="true"
+        android:theme="@style/Theme.Tachiyomi.SplashScreen">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+    </activity-alias>
+    <activity-alias
+        android:name="eu.kanade.tachiyomi.IconClassicRingless"
+        android:targetActivity=".ui.main.MainActivity"
+        android:icon="@mipmap/ic_mihori_classic_ringless"
+        android:roundIcon="@mipmap/ic_mihori_classic_ringless"
+        android:enabled="false"
+        android:exported="true"
+        android:theme="@style/Theme.Tachiyomi.SplashScreen">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+    </activity-alias>
+    <activity-alias
+        android:name="eu.kanade.tachiyomi.IconMidnightRinged"
+        android:targetActivity=".ui.main.MainActivity"
+        android:icon="@mipmap/ic_mihori_midnight_ringed"
+        android:roundIcon="@mipmap/ic_mihori_midnight_ringed"
+        android:enabled="false"
+        android:exported="true"
+        android:theme="@style/Theme.Tachiyomi.SplashScreen">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+    </activity-alias>
+    <activity-alias
+        android:name="eu.kanade.tachiyomi.IconMidnightRingless"
+        android:targetActivity=".ui.main.MainActivity"
+        android:icon="@mipmap/ic_mihori_midnight_ringless"
+        android:roundIcon="@mipmap/ic_mihori_midnight_ringless"
+        android:enabled="false"
+        android:exported="true"
+        android:theme="@style/Theme.Tachiyomi.SplashScreen">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+    </activity-alias>
+    <activity-alias
+        android:name="eu.kanade.tachiyomi.IconCrimsonRinged"
+        android:targetActivity=".ui.main.MainActivity"
+        android:icon="@mipmap/ic_mihori_crimson_ringed"
+        android:roundIcon="@mipmap/ic_mihori_crimson_ringed"
+        android:enabled="false"
+        android:exported="true"
+        android:theme="@style/Theme.Tachiyomi.SplashScreen">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+    </activity-alias>
+    <activity-alias
+        android:name="eu.kanade.tachiyomi.IconCrimsonRingless"
+        android:targetActivity=".ui.main.MainActivity"
+        android:icon="@mipmap/ic_mihori_crimson_ringless"
+        android:roundIcon="@mipmap/ic_mihori_crimson_ringless"
+        android:enabled="false"
+        android:exported="true"
+        android:theme="@style/Theme.Tachiyomi.SplashScreen">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+    </activity-alias>
+    <activity-alias
+        android:name="eu.kanade.tachiyomi.IconSakuraRinged"
+        android:targetActivity=".ui.main.MainActivity"
+        android:icon="@mipmap/ic_mihori_sakura_ringed"
+        android:roundIcon="@mipmap/ic_mihori_sakura_ringed"
+        android:enabled="false"
+        android:exported="true"
+        android:theme="@style/Theme.Tachiyomi.SplashScreen">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+    </activity-alias>
+    <activity-alias
+        android:name="eu.kanade.tachiyomi.IconSakuraRingless"
+        android:targetActivity=".ui.main.MainActivity"
+        android:icon="@mipmap/ic_mihori_sakura_ringless"
+        android:roundIcon="@mipmap/ic_mihori_sakura_ringless"
+        android:enabled="false"
+        android:exported="true"
+        android:theme="@style/Theme.Tachiyomi.SplashScreen">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+    </activity-alias>
+    <activity-alias
+        android:name="eu.kanade.tachiyomi.IconSunsetRinged"
+        android:targetActivity=".ui.main.MainActivity"
+        android:icon="@mipmap/ic_mihori_sunset_ringed"
+        android:roundIcon="@mipmap/ic_mihori_sunset_ringed"
+        android:enabled="false"
+        android:exported="true"
+        android:theme="@style/Theme.Tachiyomi.SplashScreen">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+    </activity-alias>
+    <activity-alias
+        android:name="eu.kanade.tachiyomi.IconSunsetRingless"
+        android:targetActivity=".ui.main.MainActivity"
+        android:icon="@mipmap/ic_mihori_sunset_ringless"
+        android:roundIcon="@mipmap/ic_mihori_sunset_ringless"
+        android:enabled="false"
+        android:exported="true"
+        android:theme="@style/Theme.Tachiyomi.SplashScreen">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+    </activity-alias>
+    <activity-alias
+        android:name="eu.kanade.tachiyomi.IconGoldRinged"
+        android:targetActivity=".ui.main.MainActivity"
+        android:icon="@mipmap/ic_mihori_gold_ringed"
+        android:roundIcon="@mipmap/ic_mihori_gold_ringed"
+        android:enabled="false"
+        android:exported="true"
+        android:theme="@style/Theme.Tachiyomi.SplashScreen">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+    </activity-alias>
+    <activity-alias
+        android:name="eu.kanade.tachiyomi.IconGoldRingless"
+        android:targetActivity=".ui.main.MainActivity"
+        android:icon="@mipmap/ic_mihori_gold_ringless"
+        android:roundIcon="@mipmap/ic_mihori_gold_ringless"
+        android:enabled="false"
+        android:exported="true"
+        android:theme="@style/Theme.Tachiyomi.SplashScreen">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+    </activity-alias>
+    <activity-alias
+        android:name="eu.kanade.tachiyomi.IconMatchaRinged"
+        android:targetActivity=".ui.main.MainActivity"
+        android:icon="@mipmap/ic_mihori_matcha_ringed"
+        android:roundIcon="@mipmap/ic_mihori_matcha_ringed"
+        android:enabled="false"
+        android:exported="true"
+        android:theme="@style/Theme.Tachiyomi.SplashScreen">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+    </activity-alias>
+    <activity-alias
+        android:name="eu.kanade.tachiyomi.IconMatchaRingless"
+        android:targetActivity=".ui.main.MainActivity"
+        android:icon="@mipmap/ic_mihori_matcha_ringless"
+        android:roundIcon="@mipmap/ic_mihori_matcha_ringless"
+        android:enabled="false"
+        android:exported="true"
+        android:theme="@style/Theme.Tachiyomi.SplashScreen">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+    </activity-alias>
+    <activity-alias
+        android:name="eu.kanade.tachiyomi.IconForestRinged"
+        android:targetActivity=".ui.main.MainActivity"
+        android:icon="@mipmap/ic_mihori_forest_ringed"
+        android:roundIcon="@mipmap/ic_mihori_forest_ringed"
+        android:enabled="false"
+        android:exported="true"
+        android:theme="@style/Theme.Tachiyomi.SplashScreen">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+    </activity-alias>
+    <activity-alias
+        android:name="eu.kanade.tachiyomi.IconForestRingless"
+        android:targetActivity=".ui.main.MainActivity"
+        android:icon="@mipmap/ic_mihori_forest_ringless"
+        android:roundIcon="@mipmap/ic_mihori_forest_ringless"
+        android:enabled="false"
+        android:exported="true"
+        android:theme="@style/Theme.Tachiyomi.SplashScreen">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+    </activity-alias>
+    <activity-alias
+        android:name="eu.kanade.tachiyomi.IconOceanRinged"
+        android:targetActivity=".ui.main.MainActivity"
+        android:icon="@mipmap/ic_mihori_ocean_ringed"
+        android:roundIcon="@mipmap/ic_mihori_ocean_ringed"
+        android:enabled="false"
+        android:exported="true"
+        android:theme="@style/Theme.Tachiyomi.SplashScreen">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+    </activity-alias>
+    <activity-alias
+        android:name="eu.kanade.tachiyomi.IconOceanRingless"
+        android:targetActivity=".ui.main.MainActivity"
+        android:icon="@mipmap/ic_mihori_ocean_ringless"
+        android:roundIcon="@mipmap/ic_mihori_ocean_ringless"
+        android:enabled="false"
+        android:exported="true"
+        android:theme="@style/Theme.Tachiyomi.SplashScreen">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+    </activity-alias>
+    <activity-alias
+        android:name="eu.kanade.tachiyomi.IconLavenderRinged"
+        android:targetActivity=".ui.main.MainActivity"
+        android:icon="@mipmap/ic_mihori_lavender_ringed"
+        android:roundIcon="@mipmap/ic_mihori_lavender_ringed"
+        android:enabled="false"
+        android:exported="true"
+        android:theme="@style/Theme.Tachiyomi.SplashScreen">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+    </activity-alias>
+    <activity-alias
+        android:name="eu.kanade.tachiyomi.IconLavenderRingless"
+        android:targetActivity=".ui.main.MainActivity"
+        android:icon="@mipmap/ic_mihori_lavender_ringless"
+        android:roundIcon="@mipmap/ic_mihori_lavender_ringless"
+        android:enabled="false"
+        android:exported="true"
+        android:theme="@style/Theme.Tachiyomi.SplashScreen">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+    </activity-alias>
+    <activity-alias
+        android:name="eu.kanade.tachiyomi.IconGrapeRinged"
+        android:targetActivity=".ui.main.MainActivity"
+        android:icon="@mipmap/ic_mihori_grape_ringed"
+        android:roundIcon="@mipmap/ic_mihori_grape_ringed"
+        android:enabled="false"
+        android:exported="true"
+        android:theme="@style/Theme.Tachiyomi.SplashScreen">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+    </activity-alias>
+    <activity-alias
+        android:name="eu.kanade.tachiyomi.IconGrapeRingless"
+        android:targetActivity=".ui.main.MainActivity"
+        android:icon="@mipmap/ic_mihori_grape_ringless"
+        android:roundIcon="@mipmap/ic_mihori_grape_ringless"
+        android:enabled="false"
+        android:exported="true"
+        android:theme="@style/Theme.Tachiyomi.SplashScreen">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+    </activity-alias>
+    <activity-alias
+        android:name="eu.kanade.tachiyomi.IconSepiaRinged"
+        android:targetActivity=".ui.main.MainActivity"
+        android:icon="@mipmap/ic_mihori_sepia_ringed"
+        android:roundIcon="@mipmap/ic_mihori_sepia_ringed"
+        android:enabled="false"
+        android:exported="true"
+        android:theme="@style/Theme.Tachiyomi.SplashScreen">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+    </activity-alias>
+    <activity-alias
+        android:name="eu.kanade.tachiyomi.IconSepiaRingless"
+        android:targetActivity=".ui.main.MainActivity"
+        android:icon="@mipmap/ic_mihori_sepia_ringless"
+        android:roundIcon="@mipmap/ic_mihori_sepia_ringless"
+        android:enabled="false"
+        android:exported="true"
+        android:theme="@style/Theme.Tachiyomi.SplashScreen">
+        <intent-filter>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent-filter>
+    </activity-alias>
         <!-- KMK -->
 
         <activity

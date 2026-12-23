@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="mihori_bg_classic">#FFFFFF</color>
+    <color name="mihori_bg_midnight">#111111</color>
+    <color name="mihori_bg_crimson">#C62828</color>
+    <color name="mihori_bg_sakura">#F8BBD0</color>
+    <color name="mihori_bg_sunset">#FF7043</color>
+    <color name="mihori_bg_gold">#1C1C1C</color>
+    <color name="mihori_bg_matcha">#C5E1A5</color>
+    <color name="mihori_bg_forest">#1B5E20</color>
+    <color name="mihori_bg_ocean">#1565C0</color>
+    <color name="mihori_bg_lavender">#D1C4E9</color>
+    <color name="mihori_bg_grape">#4A148C</color>
+    <color name="mihori_bg_sepia">#F4ECD8</color>
+</resources>

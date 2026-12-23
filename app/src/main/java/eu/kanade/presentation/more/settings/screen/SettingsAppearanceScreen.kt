@@ -1,22 +1,42 @@
 package eu.kanade.presentation.more.settings.screen
 
 import android.app.Activity
+import android.graphics.drawable.Drawable
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import com.materialkolor.PaletteStyle
 import eu.kanade.core.preference.asState
 import eu.kanade.domain.ui.UiPreferences
-import eu.kanade.domain.ui.model.AppIcon
-import eu.kanade.domain.ui.model.AppIconManager
 import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.domain.ui.model.TabletUiMode
 import eu.kanade.domain.ui.model.ThemeMode
@@ -26,6 +46,9 @@ import eu.kanade.presentation.more.settings.screen.appearance.AppCustomThemeColo
 import eu.kanade.presentation.more.settings.screen.appearance.AppLanguageScreen
 import eu.kanade.presentation.more.settings.widget.AppThemeModePreferenceWidget
 import eu.kanade.presentation.more.settings.widget.AppThemePreferenceWidget
+import eu.kanade.tachiyomi.util.system.AppIcon
+import eu.kanade.tachiyomi.util.system.currentAppIcon
+import eu.kanade.tachiyomi.util.system.setAppIcon
 import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableMap
@@ -175,26 +198,18 @@ object SettingsAppearanceScreen : SearchableSettings {
                     title = stringResource(KMR.strings.pref_startup_background),
                     subtitle = stringResource(KMR.strings.pref_startup_background_summary),
                 ),
-                Preference.PreferenceItem.ListPreference(
-                    preference = uiPreferences.appIcon,
-                    entries = AppIcon.entries
-                        .associate {
-                            it.id to stringResource(
-                                when (it) {
-                                    AppIcon.DEFAULT -> KMR.strings.app_icon_default
-                                    AppIcon.DARK -> KMR.strings.app_icon_dark
-                                },
-                            )
-                        }
-                        .toImmutableMap(),
+                Preference.PreferenceItem.CustomPreference(
                     title = stringResource(KMR.strings.pref_app_icon),
-                    subtitle = stringResource(KMR.strings.pref_app_icon_summary),
-                    onValueChanged = {
-                        AppIconManager.apply(context, AppIcon.fromId(it))
-                        context.toast(MR.strings.requires_app_restart)
-                        true
-                    },
-                ),
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(
+                            text = stringResource(KMR.strings.pref_app_icon_summary),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        AppIconGrid()
+                    }
+                },
             ),
         )
     }
@@ -391,6 +406,64 @@ object SettingsAppearanceScreen : SearchableSettings {
         )
     }
     // SY <--
+}
+
+@Composable
+private fun AppIconGrid() {
+    val context = LocalContext.current
+    var current by remember { mutableStateOf(context.currentAppIcon()) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        AppIcon.entries.chunked(ICONS_PER_ROW).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { icon ->
+                    val selected = icon == current
+                    val drawable = remember(icon) { context.getDrawable(icon.iconRes)!!.mutate() }
+                    val painter = remember(drawable) { DrawablePainter(drawable) }
+                    Box(
+                        modifier = Modifier
+                            .size(56.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .border(
+                                width = if (selected) 3.dp else 1.dp,
+                                color = if (selected) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.outlineVariant
+                                },
+                                shape = RoundedCornerShape(14.dp),
+                            )
+                            .clickable {
+                                context.setAppIcon(icon)
+                                current = icon
+                                context.toast(MR.strings.requires_app_restart)
+                            },
+                    ) {
+                        Image(
+                            painter = painter,
+                            contentDescription = icon.name,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(2.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private const val ICONS_PER_ROW = 4
+
+/** Draws a [Drawable] (including adaptive icons) without going through painterResource. */
+private class DrawablePainter(private val drawable: Drawable) : Painter() {
+    override val intrinsicSize: Size
+        get() = Size(drawable.intrinsicWidth.toFloat(), drawable.intrinsicHeight.toFloat())
+
+    override fun DrawScope.onDraw() {
+        drawable.setBounds(0, 0, size.width.toInt(), size.height.toInt())
+        drawable.draw(drawContext.canvas.nativeCanvas)
+    }
 }
 
 private val StartupColors = listOf(
