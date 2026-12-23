@@ -373,6 +373,9 @@ class SearchScreenModelTest {
                 every { pinnedSources } returns preference(pinnedIds)
                 every { globalSearchFilterState } returns preference(false)
                 every { globalSearchPinnedState } returns preference(SourceFilter.All)
+                // KMK -->
+                every { useManualSourceOrder } returns preference(false)
+                // KMK <--
             }
 
         private fun <T> preference(value: T) = mockk<Preference<T>> {
