@@ -171,6 +171,11 @@ class MainActivity : BaseActivity() {
 
     private var navigator: Navigator? = null
 
+    // KMK -->
+    /** Whether the outer navigator is on the tab shell, used by the "tabs only" background scope. */
+    private val tabRootState = mutableStateOf(true)
+    // KMK <--
+
     // AM (CONNECTIONS) -->
     private val connectionsPreferences: ConnectionsPreferences by injectLazy()
     // <-- AM (CONNECTIONS)
@@ -225,7 +230,12 @@ class MainActivity : BaseActivity() {
         val hasDebugOverlay = (isDebugBuildType || BuildConfig.BUILD_TYPE == "releaseTest")
         // SY <--
 
-        setComposeContent {
+        setComposeContent(
+            // KMK -->
+            // "Tabs only" background scope: true while the outer navigator is on the tab shell.
+            backgroundVisible = { tabRootState.value },
+            // KMK <--
+        ) {
             val context = LocalContext.current
 
             // KMK -->
@@ -343,6 +353,9 @@ class MainActivity : BaseActivity() {
                     }
                 }
                 LaunchedEffect(navigator.lastItem) {
+                    // KMK -->
+                    tabRootState.value = navigator.lastItem is HomeScreen
+                    // KMK <--
                     (
                         (navigator.lastItem as? BrowseSourceScreen)?.sourceId
                             // KMK -->

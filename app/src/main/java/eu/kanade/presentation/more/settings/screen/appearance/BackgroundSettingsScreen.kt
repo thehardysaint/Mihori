@@ -20,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -40,10 +41,13 @@ import eu.kanade.tachiyomi.util.system.toast
 import kotlinx.coroutines.launch
 import mihon.feature.background.BackgroundFit
 import mihon.feature.background.BackgroundPreferences
+import mihon.feature.background.BackgroundPreset
 import mihon.feature.background.BackgroundScope
 import mihon.feature.background.BackgroundStorage
 import mihon.feature.background.BackgroundType
 import mihon.feature.background.MihoriAppBackground
+import mihon.feature.background.restore
+import mihon.feature.background.snapshot
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.presentation.core.components.material.Scaffold
@@ -258,6 +262,117 @@ class BackgroundSettingsScreen : Screen() {
                         refresh++
                     }
                 }
+                item {
+                    SettingSlider(KMR.strings.background_top_bar_opacity, preferences.topBarOpacity.get()) {
+                        preferences.topBarOpacity.set(it)
+                        refresh++
+                    }
+                }
+                item {
+                    SettingSlider(KMR.strings.background_bottom_bar_opacity, preferences.bottomBarOpacity.get()) {
+                        preferences.bottomBarOpacity.set(it)
+                        refresh++
+                    }
+                }
+                item {
+                    SettingSlider(KMR.strings.background_zoom, preferences.zoom.get(), valueRange = 50f..200f, steps = 0) {
+                        preferences.zoom.set(it)
+                        refresh++
+                    }
+                }
+                item {
+                    SettingSlider(
+                        KMR.strings.background_position_x,
+                        preferences.positionX.get(),
+                        valueRange = -100f..100f,
+                        steps = 0,
+                    ) {
+                        preferences.positionX.set(it)
+                        refresh++
+                    }
+                }
+                item {
+                    SettingSlider(
+                        KMR.strings.background_position_y,
+                        preferences.positionY.get(),
+                        valueRange = -100f..100f,
+                        steps = 0,
+                    ) {
+                        preferences.positionY.set(it)
+                        refresh++
+                    }
+                }
+                item {
+                    SettingSwitch(KMR.strings.background_parallax, preferences.parallax.get()) {
+                        preferences.parallax.set(it)
+                        refresh++
+                    }
+                }
+                if (preferences.type.get() == BackgroundType.GIF) {
+                    item {
+                        SettingSlider(
+                            KMR.strings.background_gif_speed,
+                            preferences.gifSpeed.get(),
+                            valueRange = 25f..200f,
+                            steps = 0,
+                        ) {
+                            preferences.gifSpeed.set(it)
+                        }
+                    }
+                    item {
+                        SettingSwitch(KMR.strings.background_animate_gif, preferences.animateGif.get()) {
+                            preferences.animateGif.set(it)
+                        }
+                    }
+                }
+
+                item {
+                    SectionTitle(KMR.strings.background_presets)
+                    Column {
+                        key(refresh) {
+                            preferences.presetSlots.forEachIndexed { index, slot ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = "${stringResource(KMR.strings.background_preset)} ${index + 1}",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    TextButton(
+                                        onClick = {
+                                            slot.set(preferences.snapshot().encode())
+                                            refresh++
+                                        },
+                                    ) {
+                                        Text(stringResource(KMR.strings.background_preset_save))
+                                    }
+                                    TextButton(
+                                        enabled = slot.get().isNotBlank(),
+                                        onClick = {
+                                            BackgroundPreset.decode(slot.get())?.let {
+                                                preferences.restore(it)
+                                                refresh++
+                                            }
+                                        },
+                                    ) {
+                                        Text(stringResource(KMR.strings.background_preset_apply))
+                                    }
+                                    TextButton(
+                                        enabled = slot.get().isNotBlank(),
+                                        onClick = {
+                                            slot.delete()
+                                            refresh++
+                                        },
+                                    ) {
+                                        Text(stringResource(KMR.strings.background_preset_clear))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
 
                 item {
                     SectionTitle(KMR.strings.background_scope)
@@ -321,7 +436,13 @@ private fun SectionTitle(resource: dev.icerock.moko.resources.StringResource) {
 }
 
 @Composable
-private fun SettingSlider(title: dev.icerock.moko.resources.StringResource, value: Int, onChange: (Int) -> Unit) {
+private fun SettingSlider(
+    title: dev.icerock.moko.resources.StringResource,
+    value: Int,
+    valueRange: ClosedFloatingPointRange<Float> = 0f..100f,
+    steps: Int = 99,
+    onChange: (Int) -> Unit,
+) {
     Column {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -333,8 +454,8 @@ private fun SettingSlider(title: dev.icerock.moko.resources.StringResource, valu
         Slider(
             value = value.toFloat(),
             onValueChange = { onChange(it.toInt()) },
-            valueRange = 0f..100f,
-            steps = 99,
+            valueRange = valueRange,
+            steps = steps,
         )
     }
 }

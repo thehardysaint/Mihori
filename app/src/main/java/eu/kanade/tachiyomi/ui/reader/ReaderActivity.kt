@@ -128,6 +128,9 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.launch
 import logcat.LogPriority
+import mihon.feature.background.BackgroundPreferences
+import mihon.feature.background.BackgroundType
+import mihon.feature.background.MihoriAppBackground
 import tachiyomi.core.common.Constants
 import tachiyomi.core.common.i18n.pluralStringResource
 import tachiyomi.core.common.i18n.stringResource
@@ -335,6 +338,21 @@ class ReaderActivity : BaseActivity() {
             }
 
             Box(modifier = Modifier.fillMaxSize()) {
+                // KMK -->
+                // Opt-in only: drawn behind the menu controls, never over the page while reading.
+                val backgroundPreferences = remember {
+                    runCatching { Injekt.get<BackgroundPreferences>() }.getOrNull()
+                }
+                if (state.menuVisible &&
+                    backgroundPreferences?.showInReader?.get() == true &&
+                    backgroundPreferences.type.get() != BackgroundType.NONE
+                ) {
+                    MihoriAppBackground(
+                        preferences = backgroundPreferences,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                }
+                // KMK <--
                 if (!state.menuVisible && showPageNumber) {
                     ReaderPageIndicator(
                         // SY -->
