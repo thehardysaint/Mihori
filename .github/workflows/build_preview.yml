@@ -29,7 +29,10 @@ jobs:
       VERSION_TAG: ${{ steps.get_tag.outputs.VERSION_TAG }}
       CURRENT_SHA: ${{ steps.current_commit.outputs.CURRENT_SHA }}
       PREV_RELEASE_SHA: ${{ steps.previous_commit.outputs.PREV_RELEASE_SHA }}
-      COMMIT_LOGS: ${{ steps.commit_logs.outputs.COMMIT_LOGS }}
+      NEW_LOGS: ${{ steps.commit_logs.outputs.NEW_LOGS }}
+      IMPROVE_LOGS: ${{ steps.commit_logs.outputs.IMPROVE_LOGS }}
+      FIX_LOGS: ${{ steps.commit_logs.outputs.FIX_LOGS }}
+      OTHER_LOGS: ${{ steps.commit_logs.outputs.OTHER_LOGS }}
       ARTIFACTS_PREFIX: ${{ steps.prepare_env.outputs.ARTIFACTS_PREFIX }}
       BUILD_TYPE_NAME: ${{ steps.prepare_env.outputs.BUILD_TYPE_NAME }}
       TAG_NAME: ${{ steps.prepare_env.outputs.TAG_NAME }}

@@ -20,7 +20,10 @@ jobs:
       VERSION_TAG: ${{ steps.get_tag.outputs.VERSION_TAG }}
       CURRENT_SHA: ${{ steps.current_commit.outputs.CURRENT_SHA }}
       PREV_RELEASE_SHA: ${{ steps.previous_commit.outputs.PREV_RELEASE_SHA }}
-      COMMIT_LOGS: ${{ steps.commit_logs.outputs.COMMIT_LOGS }}
+      NEW_LOGS: ${{ steps.commit_logs.outputs.NEW_LOGS }}
+      IMPROVE_LOGS: ${{ steps.commit_logs.outputs.IMPROVE_LOGS }}
+      FIX_LOGS: ${{ steps.commit_logs.outputs.FIX_LOGS }}
+      OTHER_LOGS: ${{ steps.commit_logs.outputs.OTHER_LOGS }}
       PREV_TAG_NAME: ${{ steps.previous_commit.outputs.PREV_TAG_NAME }}
     steps:
       - name: Get tag name (${{ github.ref }})
@@ -253,7 +256,7 @@ jobs:
             <!-->
             > [!TIP]
             >
-            > ### If you are unsure which version to download then go with `Mihori-${{ needs.prepare-build.outputs.VERSION_TAG }}.apk`
+            > ### If you are unsure which version to download then go with `Mihori-universal-${{ needs.prepare-build.outputs.VERSION_TAG }}.apk`
           files: |
             Mihori-universal-${{ needs.prepare-build.outputs.VERSION_TAG }}.apk
             Mihori-${{ needs.prepare-build.outputs.VERSION_TAG }}-foss.apk
