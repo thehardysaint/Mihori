@@ -5,6 +5,9 @@ import com.materialkolor.PaletteStyle
 import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.domain.ui.model.TabletUiMode
 import eu.kanade.domain.ui.model.ThemeMode
+import eu.kanade.presentation.launch.LaunchAnimation
+import eu.kanade.presentation.launch.LaunchAnimationSpeed
+import eu.kanade.presentation.launch.LaunchBackground
 import tachiyomi.core.common.preference.Preference
 import tachiyomi.core.common.preference.PreferenceStore
 import tachiyomi.core.common.preference.getEnum
@@ -38,6 +41,25 @@ class UiPreferences(
 
     /** Background of the in-app launch animation. Defaults to Mihori's dark identity. */
     val splashColor: Preference<Int> = preferenceStore.getInt("pref_splash_color", 0xFF0F0F10.toInt())
+
+    val launchAnimation: Preference<LaunchAnimation> = preferenceStore.getEnum(
+        "pref_launch_animation",
+        LaunchAnimation.PREMIUM,
+    )
+
+    val launchAnimationSpeed: Preference<LaunchAnimationSpeed> = preferenceStore.getEnum(
+        "pref_launch_animation_speed",
+        LaunchAnimationSpeed.NORMAL,
+    )
+
+    val launchBackground: Preference<LaunchBackground> = preferenceStore.getEnum(
+        "pref_launch_background",
+        LaunchBackground.DARK,
+    )
+
+    val launchShowName: Preference<Boolean> = preferenceStore.getBoolean("pref_launch_show_name", true)
+
+    val launchTapSkip: Preference<Boolean> = preferenceStore.getBoolean("pref_launch_tap_skip", true)
     // KMK <--
 
     val relativeTime: Preference<Boolean> = preferenceStore.getBoolean("relative_time_v2", true)

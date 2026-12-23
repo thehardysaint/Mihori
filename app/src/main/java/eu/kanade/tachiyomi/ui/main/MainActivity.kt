@@ -68,6 +68,7 @@ import eu.kanade.presentation.components.RestoringBannerBackgroundColor
 import eu.kanade.presentation.components.SyncingBannerBackgroundColor
 import eu.kanade.presentation.components.UpdatingBannerBackgroundColor
 import eu.kanade.presentation.launch.MihoriLaunchAnimation
+import eu.kanade.presentation.launch.launchBackgroundColor
 import eu.kanade.presentation.more.settings.screen.ConfigureExhDialog
 import eu.kanade.presentation.more.settings.screen.about.AboutScreen.Companion.getReleaseNotes
 import eu.kanade.presentation.more.settings.screen.about.WhatsNewDialog
@@ -228,10 +229,25 @@ class MainActivity : BaseActivity() {
             val context = LocalContext.current
 
             // KMK -->
-            var showLaunchAnimation by remember { mutableStateOf(isLaunch) }
+            val launchPreferences = Injekt.get<UiPreferences>()
+            var showLaunchAnimation by remember {
+                val animationScale = android.provider.Settings.Global.getFloat(
+                    context.contentResolver,
+                    android.provider.Settings.Global.ANIMATOR_DURATION_SCALE,
+                    1f,
+                )
+                mutableStateOf(isLaunch && animationScale > 0f)
+            }
             if (showLaunchAnimation) {
                 MihoriLaunchAnimation(
-                    background = androidx.compose.ui.graphics.Color(Injekt.get<UiPreferences>().splashColor.get()),
+                    animation = launchPreferences.launchAnimation.get(),
+                    background = launchBackgroundColor(
+                        background = launchPreferences.launchBackground.get(),
+                        customColor = launchPreferences.splashColor.get(),
+                    ),
+                    showName = launchPreferences.launchShowName.get(),
+                    speed = launchPreferences.launchAnimationSpeed.get().factor,
+                    tapToSkip = launchPreferences.launchTapSkip.get(),
                     onFinished = { showLaunchAnimation = false },
                 )
             }

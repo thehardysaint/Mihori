@@ -43,6 +43,11 @@ import eu.kanade.domain.ui.model.AppTheme
 import eu.kanade.domain.ui.model.TabletUiMode
 import eu.kanade.domain.ui.model.ThemeMode
 import eu.kanade.domain.ui.model.setAppCompatDelegateThemeMode
+import eu.kanade.presentation.launch.LaunchAnimation
+import eu.kanade.presentation.launch.LaunchAnimationSpeed
+import eu.kanade.presentation.launch.LaunchBackground
+import eu.kanade.presentation.launch.MihoriLaunchAnimation
+import eu.kanade.presentation.launch.launchBackgroundColor
 import eu.kanade.presentation.more.settings.Preference
 import eu.kanade.presentation.more.settings.screen.appearance.AppCustomThemeColorPickerScreen
 import eu.kanade.presentation.more.settings.screen.appearance.AppLanguageScreen
@@ -188,10 +193,75 @@ object SettingsAppearanceScreen : SearchableSettings {
         uiPreferences: UiPreferences,
     ): Preference.PreferenceGroup {
         val context = LocalContext.current
+        var previewLaunch by remember { mutableStateOf(false) }
+
+        if (previewLaunch) {
+            MihoriLaunchAnimation(
+                animation = uiPreferences.launchAnimation.get(),
+                background = launchBackgroundColor(
+                    background = uiPreferences.launchBackground.get(),
+                    customColor = uiPreferences.splashColor.get(),
+                ),
+                showName = uiPreferences.launchShowName.get(),
+                speed = uiPreferences.launchAnimationSpeed.get().factor,
+                tapToSkip = true,
+                onFinished = { previewLaunch = false },
+            )
+        }
 
         return Preference.PreferenceGroup(
             title = stringResource(KMR.strings.pref_category_startup),
             preferenceItems = persistentListOf(
+                Preference.PreferenceItem.ListPreference(
+                    preference = uiPreferences.launchAnimation,
+                    entries = LaunchAnimation.entries
+                        .associateWith { stringResource(it.titleRes) }
+                        .toImmutableMap(),
+                    title = stringResource(KMR.strings.pref_launch_animation),
+                ),
+                Preference.PreferenceItem.ListPreference(
+                    preference = uiPreferences.launchAnimationSpeed,
+                    entries = LaunchAnimationSpeed.entries
+                        .associateWith {
+                            stringResource(
+                                when (it) {
+                                    LaunchAnimationSpeed.SLOW -> KMR.strings.launch_speed_slow
+                                    LaunchAnimationSpeed.NORMAL -> KMR.strings.launch_speed_normal
+                                    LaunchAnimationSpeed.FAST -> KMR.strings.launch_speed_fast
+                                },
+                            )
+                        }
+                        .toImmutableMap(),
+                    title = stringResource(KMR.strings.pref_launch_animation_speed),
+                ),
+                Preference.PreferenceItem.ListPreference(
+                    preference = uiPreferences.launchBackground,
+                    entries = LaunchBackground.entries
+                        .associateWith {
+                            stringResource(
+                                when (it) {
+                                    LaunchBackground.THEME -> KMR.strings.launch_background_theme
+                                    LaunchBackground.DARK -> KMR.strings.launch_background_dark
+                                    LaunchBackground.LIGHT -> KMR.strings.launch_background_light
+                                    LaunchBackground.CUSTOM -> KMR.strings.launch_background_custom
+                                },
+                            )
+                        }
+                        .toImmutableMap(),
+                    title = stringResource(KMR.strings.pref_launch_background),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.launchShowName,
+                    title = stringResource(KMR.strings.pref_launch_show_name),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.launchTapSkip,
+                    title = stringResource(KMR.strings.pref_launch_tap_skip),
+                ),
+                Preference.PreferenceItem.TextPreference(
+                    title = stringResource(KMR.strings.pref_launch_preview),
+                    onClick = { previewLaunch = true },
+                ),
                 Preference.PreferenceItem.ListPreference(
                     preference = uiPreferences.splashColor,
                     entries = StartupColors

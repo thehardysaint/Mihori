@@ -260,6 +260,28 @@
     <string name="app_icon_default">Mihori</string>
     <string name="app_icon_dark">Mihori Dark</string>
 
+    <!-- Launch animation -->
+    <string name="pref_launch_animation">Launch animation</string>
+    <string name="pref_launch_animation_speed">Animation speed</string>
+    <string name="pref_launch_background">Animation background</string>
+    <string name="pref_launch_show_name">Show app name</string>
+    <string name="pref_launch_tap_skip">Tap to skip</string>
+    <string name="pref_launch_preview">Preview animation</string>
+    <string name="launch_animation_premium">Premium</string>
+    <string name="launch_animation_ink">Ink brush</string>
+    <string name="launch_animation_ring">Ring &amp; stamp</string>
+    <string name="launch_animation_typewriter">Typewriter</string>
+    <string name="launch_animation_glow">Glow</string>
+    <string name="launch_animation_fade">Fade</string>
+    <string name="launch_animation_none">Off</string>
+    <string name="launch_speed_slow">Slow</string>
+    <string name="launch_speed_normal">Normal</string>
+    <string name="launch_speed_fast">Fast</string>
+    <string name="launch_background_theme">Theme</string>
+    <string name="launch_background_dark">Dark</string>
+    <string name="launch_background_light">Light</string>
+    <string name="launch_background_custom">Custom (launch color)</string>
+
     <!-- Extensions -->
     <string name="pref_sandbox_extensions">Sandbox extensions</string>
     <string name="pref_sandbox_extensions_summary">Install extensions inside Mihori\'s private storage. They stay invisible to other apps and need no system install permission.</string>
