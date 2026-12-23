@@ -124,7 +124,7 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: komikku
+          name: mihori
           path: "**/*.apk"
           retention-days: 1
 
@@ -163,8 +163,8 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: komikku-foss
-          path: "**/app-universal-foss-unsigned.apk"
+          name: mihori-foss
+          path: "**/Mihori-universal-*.apk"
           retention-days: 1
 
   release-app:
