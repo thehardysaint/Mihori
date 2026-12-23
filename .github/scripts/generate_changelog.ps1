@@ -23,6 +23,8 @@ $compare = Invoke-RestMethod -Uri $uri -Headers $headers
 
 $entries = foreach ($commit in $compare.commits) {
     $firstLine = ($commit.commit.message -split "`n")[0].Trim()
+    # Merge commits describe the history, not a change.
+    if ($firstLine -match '^(?i)Merge\b') { continue }
     $author = if ($commit.author) { $commit.author.login } else { $commit.commit.author.name }
     $match = [regex]::Match($firstLine, '^(?<type>[A-Za-z]+)(\((?<scope>[^)]+)\))?!?:\s*(?<text>.+)$')
     if ($match.Success) {
@@ -33,7 +35,14 @@ $entries = foreach ($commit in $compare.commits) {
             Author = $author
         }
     } else {
-        [pscustomobject]@{ Type = 'other'; Scope = ''; Text = $firstLine; Author = $author }
+        # Plain subjects still get a sensible section instead of falling into "Other".
+        $type = switch -regex ($firstLine) {
+            '^(?i)(add|implement|introduce|support|new)\b' { 'feat'; break }
+            '^(?i)(fix|never|prevent|resolve|correct|stop|guard)\b' { 'fix'; break }
+            '^(?i)(improve|update|refactor|optimi[sz]e|polish|move|export|let|make|use|allow|keep|show|hide|apply|configure|split|extract|rename|simplify|clean|finish|isolate|wire)\b' { 'improve'; break }
+            default { 'other' }
+        }
+        [pscustomobject]@{ Type = $type; Scope = ''; Text = $firstLine; Author = $author }
     }
 }
 

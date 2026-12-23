@@ -46,7 +46,8 @@ class ProfileInitializerTest {
     @Test
     fun `first run creates the default profile and backs up legacy data`() {
         val (db, prefs) = seedLegacyData()
-        val result = initializer().initialize().shouldBeInstanceOf<ProfileInitializer.Result.Created>()
+        val initializer = initializer()
+        val result = initializer.initialize().shouldBeInstanceOf<ProfileInitializer.Result.Created>()
 
         result.state.activeProfileId shouldBe Profile.DEFAULT_ID
         result.state.profiles.single().isDefault shouldBe true
@@ -54,7 +55,7 @@ class ProfileInitializerTest {
 
         ProfileRegistry(filesDir).read().shouldBeInstanceOf<ProfileRegistry.LoadResult.Loaded>()
 
-        val backup = result.backupDir.shouldNotBeNull()
+        val backup = initializer.backupLegacyData().shouldNotBeNull()
         backup.listFiles()!!.map { it.name }
             .shouldContainExactlyInAnyOrder(listOf("tachiyomi.db", prefsName))
 
@@ -67,6 +68,7 @@ class ProfileInitializerTest {
     fun `second run does nothing and makes no second backup`() {
         seedLegacyData()
         initializer().initialize().shouldBeInstanceOf<ProfileInitializer.Result.Created>()
+        initializer().backupLegacyData().shouldNotBeNull()
         initializer().initialize().shouldBeInstanceOf<ProfileInitializer.Result.AlreadyInitialized>()
 
         File(filesDir, "profile_backup").listFiles()!!.size shouldBe 1
@@ -74,8 +76,9 @@ class ProfileInitializerTest {
 
     @Test
     fun `no legacy data means no backup directory`() {
-        val result = initializer().initialize().shouldBeInstanceOf<ProfileInitializer.Result.Created>()
-        result.backupDir.shouldBeNull()
+        val initializer = initializer()
+        initializer.initialize().shouldBeInstanceOf<ProfileInitializer.Result.Created>()
+        initializer.backupLegacyData().shouldBeNull()
         File(filesDir, "profiles.json").isFile shouldBe true
     }
 
@@ -84,9 +87,10 @@ class ProfileInitializerTest {
         val (db, _) = seedLegacyData()
         File(filesDir, "profiles.json").apply { parentFile.mkdirs() }.writeText("{broken")
 
-        val result = initializer().initialize().shouldBeInstanceOf<ProfileInitializer.Result.Created>()
+        val initializer = initializer()
+        val result = initializer.initialize().shouldBeInstanceOf<ProfileInitializer.Result.Created>()
         result.state.profiles.single().id shouldBe Profile.DEFAULT_ID
-        result.backupDir.shouldNotBeNull()
+        initializer.backupLegacyData().shouldNotBeNull()
         db.readText() shouldBe "db"
         filesDir.listFiles()!!.count { it.name.startsWith("profiles.json.corrupt-") } shouldBe 1
     }
