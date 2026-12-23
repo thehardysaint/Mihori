@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.serialization.json.Json
 import logcat.LogPriority
+import mihon.feature.profile.ProfileRuntime
 import okhttp3.Response
 import okio.buffer
 import okio.sink
@@ -79,7 +80,9 @@ class ChapterCache(
     // Cache size is in MB
     private fun setupDiskCache(cacheSize: Long): DiskLruCache {
         return DiskLruCache.open(
-            File(context.cacheDir, "chapter_disk_cache"),
+            // KMK -->
+            ProfileRuntime.current(context).chapterCacheDir,
+            // KMK <--
             PARAMETER_APP_VERSION,
             PARAMETER_VALUE_COUNT,
             cacheSize * 1024 * 1024,

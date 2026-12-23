@@ -37,6 +37,7 @@ import exh.eh.EHentaiUpdateHelper
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.protobuf.ProtoBuf
 import mihon.core.archive.CbzCrypto
+import mihon.feature.profile.ProfileRuntime
 import net.zetetic.database.sqlcipher.driver.SQLCipherDriver
 import nl.adaptivity.xmlutil.XmlDeclMode
 import nl.adaptivity.xmlutil.core.XmlVersion
@@ -109,7 +110,9 @@ class AppModule(val app: Application) : InjektModule {
                     },
                     databaseType = AndroidxSqliteDatabaseType.FileProvider(
                         app,
-                        if (encryptDatabase) CbzCrypto.DATABASE_NAME else "tachiyomi.db",
+                        // KMK -->
+                        ProfileRuntime.current(app).databaseName(encryptDatabase),
+                        // KMK <--
                     ),
                     // KMK <--
                     schema = Database.Schema,

@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.launch
 import logcat.LogPriority
+import mihon.feature.profile.ProfileRuntime
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import tachiyomi.core.common.i18n.stringResource
@@ -71,7 +72,7 @@ internal class ExtensionInstaller(
         activeSteps[downloadId] = step
 
         val job = scope.launch {
-            val tmpFile = File(context.cacheDir, "extension_$pkgName.apk")
+            val tmpFile = File(ProfileRuntime.current(context).cacheRoot, "extension_$pkgName.apk")
             try {
                 step.value = InstallStep.Downloading
                 val request = Request.Builder().url(url).build()

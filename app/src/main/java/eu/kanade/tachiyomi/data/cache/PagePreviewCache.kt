@@ -8,6 +8,7 @@ import eu.kanade.tachiyomi.util.storage.DiskUtil
 import eu.kanade.tachiyomi.util.storage.saveTo
 import kotlinx.serialization.json.Json
 import logcat.LogPriority
+import mihon.feature.profile.ProfileRuntime
 import okio.Source
 import okio.buffer
 import okio.sink
@@ -67,7 +68,9 @@ class PagePreviewCache(private val context: Context) {
     // Cache size is in MB
     private fun setupDiskCache(cacheSize: Long): DiskLruCache {
         return DiskLruCache.open(
-            File(context.cacheDir, PARAMETER_CACHE_DIRECTORY),
+            // KMK -->
+            ProfileRuntime.current(context).pagePreviewCacheDir,
+            // KMK <--
             PARAMETER_APP_VERSION,
             PARAMETER_VALUE_COUNT,
             cacheSize * 1024 * 1024,

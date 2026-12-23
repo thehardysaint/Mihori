@@ -35,10 +35,15 @@ class BackgroundPreferences(preferenceStore: PreferenceStore) {
 
     val fit: Preference<BackgroundFit> = preferenceStore.getEnum("pref_bg_fit", BackgroundFit.CROP)
     val zoom: Preference<Int> = preferenceStore.getInt("pref_bg_zoom", 100)
+
+    /** Image pan, as a percentage of the screen size (0 = centered). */
+    val positionX: Preference<Int> = preferenceStore.getInt("pref_bg_position_x", 0)
+    val positionY: Preference<Int> = preferenceStore.getInt("pref_bg_position_y", 0)
     val parallax: Preference<Boolean> = preferenceStore.getBoolean("pref_bg_parallax", false)
 
-    val cardOpacity: Preference<Int> = preferenceStore.getInt("pref_bg_card_opacity", 100)
-    val barsOpacity: Preference<Int> = preferenceStore.getInt("pref_bg_bars_opacity", 100)
+    val cardOpacity: Preference<Int> = preferenceStore.getInt("pref_bg_card_opacity", 70)
+    val topBarOpacity: Preference<Int> = preferenceStore.getInt("pref_bg_top_bar_opacity", 100)
+    val bottomBarOpacity: Preference<Int> = preferenceStore.getInt("pref_bg_bottom_bar_opacity", 100)
 
     /** Automatic scrim so text stays readable on bright images. */
     val readability: Preference<Boolean> = preferenceStore.getBoolean("pref_bg_readability", true)
@@ -50,6 +55,11 @@ class BackgroundPreferences(preferenceStore: PreferenceStore) {
 
     val animateGif: Preference<Boolean> = preferenceStore.getBoolean("pref_bg_animate", true)
     val gifSpeed: Preference<Int> = preferenceStore.getInt("pref_bg_gif_speed", 100)
+
+    /** Three user slots storing a full snapshot of the settings as a compact string. */
+    val presetSlots: List<Preference<String>> = (1..3).map {
+        preferenceStore.getString("pref_bg_preset_$it", "")
+    }
 
     fun reset() {
         type.delete()
@@ -65,9 +75,12 @@ class BackgroundPreferences(preferenceStore: PreferenceStore) {
         opacity.delete()
         fit.delete()
         zoom.delete()
+        positionX.delete()
+        positionY.delete()
         parallax.delete()
         cardOpacity.delete()
-        barsOpacity.delete()
+        topBarOpacity.delete()
+        bottomBarOpacity.delete()
         readability.delete()
         scope.delete()
         showInReader.delete()
