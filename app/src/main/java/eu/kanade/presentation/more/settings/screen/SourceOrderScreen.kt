@@ -1,9 +1,11 @@
 package eu.kanade.presentation.more.settings.screen
 
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -19,13 +21,19 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import eu.kanade.domain.source.service.SourceOrder
@@ -39,8 +47,11 @@ import tachiyomi.presentation.core.i18n.stringResource
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
+private val ROW_HEIGHT = 64.dp
+
 /**
- * Reorders every visible source. The saved order also sets search priority.
+ * Reorders every visible source, by dragging a row or with the arrows.
+ * The saved order also sets search priority.
  */
 class SourceOrderScreen : Screen() {
 
@@ -64,6 +75,12 @@ class SourceOrderScreen : Screen() {
             ordered = ordered.toMutableList().apply { add(to, removeAt(from)) }
         }
 
+        // Drag-and-drop state. Rows have a fixed height so swaps can be computed from the offset.
+        val rowHeightPx = with(LocalDensity.current) { ROW_HEIGHT.toPx() }
+        var draggedIndex by remember { mutableStateOf<Int?>(null) }
+        var dragOffset by remember { mutableFloatStateOf(0f) }
+        val currentDragged by rememberUpdatedState(draggedIndex)
+
         Scaffold(
             topBar = {
                 AppBar(
@@ -85,10 +102,47 @@ class SourceOrderScreen : Screen() {
                     .padding(paddingValues),
             ) {
                 itemsIndexed(ordered, key = { _, source -> source.id }) { index, source ->
+                    val latestIndex by rememberUpdatedState(index)
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                            .height(ROW_HEIGHT)
+                            .zIndex(if (index == draggedIndex) 1f else 0f)
+                            .graphicsLayer { translationY = if (index == draggedIndex) dragOffset else 0f }
+                            .pointerInput(Unit) {
+                                detectDragGesturesAfterLongPress(
+                                    onDragStart = {
+                                        draggedIndex = latestIndex
+                                        dragOffset = 0f
+                                    },
+                                    onDrag = { change, amount ->
+                                        change.consume()
+                                        dragOffset += amount.y
+                                        val from = currentDragged ?: return@detectDragGesturesAfterLongPress
+                                        when {
+                                            dragOffset > rowHeightPx / 2 && from < ordered.lastIndex -> {
+                                                move(from, from + 1)
+                                                draggedIndex = from + 1
+                                                dragOffset -= rowHeightPx
+                                            }
+                                            dragOffset < -rowHeightPx / 2 && from > 0 -> {
+                                                move(from, from - 1)
+                                                draggedIndex = from - 1
+                                                dragOffset += rowHeightPx
+                                            }
+                                        }
+                                    },
+                                    onDragEnd = {
+                                        draggedIndex = null
+                                        dragOffset = 0f
+                                    },
+                                    onDragCancel = {
+                                        draggedIndex = null
+                                        dragOffset = 0f
+                                    },
+                                )
+                            }
+                            .padding(horizontal = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
