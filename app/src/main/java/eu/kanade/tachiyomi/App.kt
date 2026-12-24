@@ -79,6 +79,7 @@ import exh.log.xLogD
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 import logcat.AndroidLogcatLogger
 import logcat.LogPriority
 import logcat.LogcatLogger
@@ -238,7 +239,9 @@ class App : Application(), DefaultLifecycleObserver, SingletonImageLoader.Factor
         setAppCompatDelegateThemeMode(Injekt.get<UiPreferences>().themeMode.get())
 
         // KMK -->
-        MangaCoverMetadata.load()
+        // Parsing saved cover ratios/colors adds up for large libraries: keep it off the
+        // main thread. The maps are published by reference once loaded.
+        scope.launch(Dispatchers.IO) { MangaCoverMetadata.load() }
         // KMK <--
 
         // Updates widget update

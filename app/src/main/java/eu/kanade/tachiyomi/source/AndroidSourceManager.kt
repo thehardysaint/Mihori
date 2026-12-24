@@ -155,7 +155,11 @@ class AndroidSourceManager(
                         }
                     }
                     sourcesMapFlow.value = mutableMap
-                    _isInitialized.value = true
+                    // KMK -->
+                    // Only complete once every extension has loaded (partial builds publish
+                    // progressively, but consumers waiting on isInitialized need the full set).
+                    _isInitialized.value = isInitialized
+                    // KMK <--
                 }
         }
 

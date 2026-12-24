@@ -62,6 +62,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
@@ -162,7 +163,22 @@ class ReaderViewModel @JvmOverloads constructor(
         set(value) {
             savedState["chapter_id"] = value
             field = value
+            // KMK -->
+            if (sessionMangaId > 0 && value > 0) {
+                readerPreferences.lastReadingMangaId.set(sessionMangaId)
+                readerPreferences.lastReadingChapterId.set(value)
+            }
+            // KMK <--
         }
+
+    // KMK -->
+    /** Manga of the current reading session, persisted for relaunch resume. */
+    private var sessionMangaId: Long = savedState.get<Long>("session_manga_id") ?: -1L
+        set(value) {
+            savedState["session_manga_id"] = value
+            field = value
+        }
+    // KMK <--
 
     /**
      * The visible page index of the currently loaded chapter. Used to restore from process kill.
@@ -402,6 +418,11 @@ class ReaderViewModel @JvmOverloads constructor(
      */
     fun onActivityFinish() {
         deletePendingChapters()
+        // KMK -->
+        // Leaving the reader on purpose: the next launch starts at the library.
+        readerPreferences.lastReadingMangaId.set(-1L)
+        readerPreferences.lastReadingChapterId.set(-1L)
+        // KMK <--
     }
 
     /**
@@ -417,12 +438,24 @@ class ReaderViewModel @JvmOverloads constructor(
      */
     suspend fun init(mangaId: Long, initialChapterId: Long /* SY --> */, page: Int?/* SY <-- */): Result<Boolean> {
         if (!needsInit()) return Result.success(true)
+        // KMK -->
+        sessionMangaId = mangaId
+        // KMK <--
         return withIOContext {
             try {
                 val manga = getManga.await(mangaId)
                 if (manga != null) {
                     // SY -->
-                    sourceManager.isInitialized.first { it }
+                    // KMK -->
+                    // Only wait for this manga's source, not for every extension to load:
+                    // after a process restart the reader can open as soon as its own
+                    // extension is ready while the rest finish loading in the background.
+                    combine(sourceManager.sources, sourceManager.isInitialized) { sources, initialized ->
+                        sources to initialized
+                    }.first { (sources, initialized) ->
+                        initialized || sources.any { it.id == manga.source }
+                    }
+                    // KMK <--
                     val source = sourceManager.getOrStub(manga.source)
                     val metadataSource = source.getMainSource<MetadataSource<*, *>>()
                     val metadata = if (metadataSource != null) {

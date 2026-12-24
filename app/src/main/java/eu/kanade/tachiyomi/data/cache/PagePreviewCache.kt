@@ -44,7 +44,16 @@ class PagePreviewCache(private val context: Context) {
     private val json: Json by injectLazy()
 
     /** Cache class used for cache management.  */
-    private var diskCache = setupDiskCache(75)
+    // KMK -->
+    // Open lazily on first use instead of at construction (often on the main thread).
+    @Volatile
+    private var diskCacheInstance: DiskLruCache? = null
+
+    private val diskCache: DiskLruCache
+        get() = diskCacheInstance ?: synchronized(this) {
+            diskCacheInstance ?: setupDiskCache(75).also { diskCacheInstance = it }
+        }
+    // KMK <--
 
     /**
      * Returns directory of cache.
