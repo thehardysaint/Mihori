@@ -100,8 +100,10 @@ class AndroidSourceManager(
                 // KMK <--
                 .collectLatest { (triple, isInitialized) ->
                     // KMK -->
-                    if (!isInitialized) return@collectLatest
                     val (extensions, enableExhentai, isHentaiEnabled) = triple
+                    // Skip only the initial empty emission; build progressively as
+                    // extensions arrive instead of waiting for the slowest one.
+                    if (!isInitialized && extensions.isEmpty()) return@collectLatest
                     // KMK <--
                     val mutableMap = ConcurrentHashMap<Long, Source>(
                         mapOf(

@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import logcat.LogPriority
 import mihon.domain.extension.model.ChangedExtensionStore
@@ -68,6 +69,12 @@ class ExtensionManager(
 
     private val _isInitialized = MutableStateFlow(false)
     val isInitialized: StateFlow<Boolean> = _isInitialized.asStateFlow()
+
+    // KMK -->
+    /** Extensions loaded so far, straight from the source map (no flow lag). */
+    val installedExtensionsSnapshot: List<Extension.Installed>
+        get() = installedExtensionMapFlow.value.values.toList()
+    // KMK <--
 
     /**
      * API where all the available extensions can be found.
@@ -162,7 +169,24 @@ class ExtensionManager(
         // extensions screen stays empty. Merge instead of replacing: an extension installed
         // while this load was running is already registered by the install receiver.
         try {
-            val extensions = ExtensionLoader.loadExtensions(context)
+            val extensions = ExtensionLoader.loadExtensions(context) { result ->
+                // KMK -->
+                // Publish each extension as soon as it loads, so sources appear progressively
+                // instead of only after the slowest extension finishes.
+                when (result) {
+                    is LoadResult.Success ->
+                        installedExtensionMapFlow.update { it + (result.extension.pkgName to result.extension) }
+                    is LoadResult.Untrusted -> {
+                        if (!result.extension.isBlacklisted()) {
+                            untrustedExtensionMapFlow.update {
+                                it + (result.extension.pkgName to result.extension)
+                            }
+                        }
+                    }
+                    is LoadResult.Error -> Unit
+                }
+                // KMK <--
+            }
 
             val loadedInstalled = extensions
                 .filterIsInstance<LoadResult.Success>()
@@ -415,6 +439,26 @@ class ExtensionManager(
             .let { it as? LoadResult.Success }
             ?.let { registerNewExtension(it.extension) }
     }
+
+    // KMK -->
+    /**
+     * Re-checks extensions that loaded as untrusted. After a store refresh their signing key may
+     * now be trusted, in which case they move to the installed list without a full reload.
+     */
+    suspend fun promoteUntrustedExtensions() {
+        untrustedExtensionMapFlow.value.keys.toList().forEach { pkgName ->
+            when (val result = ExtensionLoader.loadExtensionFromPkgName(context, pkgName)) {
+                is LoadResult.Success -> {
+                    untrustedExtensionMapFlow.value -= pkgName
+                    registerNewExtension(result.extension)
+                }
+                is LoadResult.Untrusted ->
+                    untrustedExtensionMapFlow.update { it + (pkgName to result.extension) }
+                is LoadResult.Error -> Unit
+            }
+        }
+    }
+    // KMK <--
 
     /**
      * Registers the given extension in this and the source managers.

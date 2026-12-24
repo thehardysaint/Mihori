@@ -74,6 +74,11 @@ internal object ExtensionLoader {
 
     private const val PRIVATE_EXTENSION_EXTENSION = "ext"
 
+    // KMK -->
+    /** Flags for the initial installed-packages scan: enough to read reqFeatures, nothing more. */
+    private const val ENUMERATION_FLAGS = PackageManager.GET_CONFIGURATIONS
+    // KMK <--
+
     private fun getPrivateExtensionDir(context: Context) = ProfileRuntime.current(context).extensionsDir
 
     fun installPrivateExtensionFile(context: Context, file: File): Boolean {
@@ -146,44 +151,67 @@ internal object ExtensionLoader {
      *
      * @param context The application context.
      */
-    fun loadExtensions(context: Context): List<LoadResult> {
+    fun loadExtensions(context: Context, onExtensionLoaded: ((LoadResult) -> Unit)? = null): List<LoadResult> {
         val pkgManager = context.packageManager
+        // KMK -->
+        val startedAt = System.nanoTime()
+        // KMK <--
 
+        // KMK -->
+        // Enumerate with configuration flags only (needed for reqFeatures): asking the system
+        // for signatures/metadata of every installed app makes launch take seconds on slow
+        // devices. The few actual extensions are re-fetched with full flags below.
         val installedPkgs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            pkgManager.getInstalledPackages(PackageManager.PackageInfoFlags.of(PACKAGE_FLAGS.toLong()))
+            pkgManager.getInstalledPackages(PackageManager.PackageInfoFlags.of(ENUMERATION_FLAGS.toLong()))
         } else {
-            pkgManager.getInstalledPackages(PACKAGE_FLAGS)
+            @Suppress("DEPRECATION")
+            pkgManager.getInstalledPackages(ENUMERATION_FLAGS)
         }
 
         val sharedExtPkgs = installedPkgs
             .asSequence()
             .filter { isPackageAnExtension(it) }
-            .map { ExtensionInfo(packageInfo = it, isShared = true) }
-
-        val privateExtPkgs = getPrivateExtensionDir(context)
-            .listFiles()
-            ?.asSequence()
-            ?.filter { it.isFile && it.extension == PRIVATE_EXTENSION_EXTENSION }
-            ?.mapNotNull {
-                // Just in case, since Android 14+ requires them to be read-only
-                if (it.canWrite()) {
-                    it.setReadOnly()
-                }
-
-                val path = it.absolutePath
-                pkgManager.getPackageArchiveInfo(path, PACKAGE_FLAGS)
-                    ?.apply { applicationInfo!!.fixBasePaths(path) }
+            .mapNotNull { candidate ->
+                runCatching { pkgManager.getPackageInfo(candidate.packageName, PACKAGE_FLAGS) }
+                    .getOrNull()
+                    ?.let { ExtensionInfo(packageInfo = it, isShared = true) }
             }
-            ?.filter { isPackageAnExtension(it) }
-            ?.map { ExtensionInfo(packageInfo = it, isShared = false) }
-            // KMK -->
-            // Materialize once: this sequence re-parses every private APK on each iteration,
-            // and selectExtensionPackage below iterates it once per shared package.
-            ?.toList()
-            // KMK <--
-            ?: emptyList()
+            .toList()
+        logcat(LogPriority.INFO) {
+            "Extension enumeration: ${sharedExtPkgs.size} shared packages in " +
+                "${(System.nanoTime() - startedAt) / 1_000_000}ms"
+        }
+        // KMK <--
 
-        val extPkgs = (sharedExtPkgs.toList() + privateExtPkgs)
+        // KMK -->
+        // Parse private APKs concurrently instead of one after another.
+        val privateFiles = getPrivateExtensionDir(context)
+            .listFiles()
+            ?.filter { it.isFile && it.extension == PRIVATE_EXTENSION_EXTENSION }
+            ?: emptyList()
+        val privateExtPkgs = runBlocking {
+            privateFiles.map { file ->
+                async {
+                    // Just in case, since Android 14+ requires them to be read-only
+                    if (file.canWrite()) {
+                        file.setReadOnly()
+                    }
+                    val path = file.absolutePath
+                    pkgManager.getPackageArchiveInfo(path, PACKAGE_FLAGS)
+                        ?.apply { applicationInfo!!.fixBasePaths(path) }
+                }
+            }.awaitAll()
+                .filterNotNull()
+                .filter { isPackageAnExtension(it) }
+                .map { ExtensionInfo(packageInfo = it, isShared = false) }
+        }
+        logcat(LogPriority.INFO) {
+            "Extension enumeration: ${privateExtPkgs.size} private packages, " +
+                "${(System.nanoTime() - startedAt) / 1_000_000}ms elapsed"
+        }
+        // KMK <--
+
+        val extPkgs = (sharedExtPkgs + privateExtPkgs)
             // Remove duplicates. Shared takes priority than private by default
             .distinctBy { it.packageInfo.packageName }
             // Compare version number
@@ -203,17 +231,21 @@ internal object ExtensionLoader {
             val extStores = runCatching { getExtensionStores.get() }
                 .onFailure { logcat(LogPriority.ERROR, it) { "Failed to load extension stores" } }
                 .getOrDefault(emptyList())
+            // KMK -->
+            // Signing keys are read once for the whole batch instead of once per extension.
+            val trustedFingerprints = extStores.map { it.signingKey }.toSet()
             // KMK <--
             val deferred = extPkgs.map {
                 async {
                     // KMK -->
                     // One broken extension must not lose all of them: awaitAll fails fast otherwise.
-                    runCatching {
+                    val result = runCatching {
                         loadExtension(
                             context,
                             it,
                             // KMK -->
                             extStores,
+                            trustedFingerprints,
                             // KMK <--
                         )
                     }.getOrElse { error ->
@@ -222,10 +254,20 @@ internal object ExtensionLoader {
                         }
                         LoadResult.Error
                     }
+                    // Publish as soon as this one finishes instead of waiting for the slowest.
+                    onExtensionLoaded?.invoke(result)
+                    result
                     // KMK <--
                 }
             }
-            deferred.awaitAll()
+            val results = deferred.awaitAll()
+            // KMK -->
+            logcat(LogPriority.INFO) {
+                "Loaded ${results.count { it is LoadResult.Success }} extensions " +
+                    "(${extPkgs.size} packages) in ${(System.nanoTime() - startedAt) / 1_000_000}ms total"
+            }
+            results
+            // KMK <--
         }
     }
 
@@ -289,6 +331,7 @@ internal object ExtensionLoader {
         extensionInfo: ExtensionInfo,
         // KMK -->
         extStores: List<ExtensionStore>? = null,
+        trustedFingerprints: Set<String>? = null,
         // KMK <--
     ): LoadResult {
         // KMK -->
@@ -326,7 +369,7 @@ internal object ExtensionLoader {
         if (signatures.isNullOrEmpty()) {
             logcat(LogPriority.WARN) { "Package $pkgName isn't signed" }
             return LoadResult.Error
-        } else if (!trustExtension.isTrusted(pkgInfo, signatures)) {
+        } else if (!trustExtension.isTrusted(pkgInfo, signatures, trustedFingerprints)) {
             val extension = Extension.Untrusted(
                 extName,
                 pkgName,
@@ -398,7 +441,11 @@ internal object ExtensionLoader {
             isNsfw = isNsfw,
             sources = sources,
             pkgFactory = appInfo.metaData.getString(METADATA_SOURCE_FACTORY),
-            icon = appInfo.loadIcon(pkgManager),
+            // KMK -->
+            // The UI loads the icon lazily when it is shown; decoding it here costs time for
+            // every extension at startup.
+            icon = null,
+            // KMK <--
             isShared = extensionInfo.isShared,
             // KMK -->
             signatureHash = signatures.last(),
