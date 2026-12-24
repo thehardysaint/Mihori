@@ -100,6 +100,8 @@ import eu.kanade.tachiyomi.ui.manga.MangaScreen
 import eu.kanade.tachiyomi.ui.more.NewUpdateScreen
 import eu.kanade.tachiyomi.ui.more.OnboardingScreen
 import eu.kanade.tachiyomi.ui.more.WhatsNewScreen
+import eu.kanade.tachiyomi.ui.reader.ReaderActivity
+import eu.kanade.tachiyomi.ui.reader.setting.ReaderPreferences
 import eu.kanade.tachiyomi.util.system.dpToPx
 import eu.kanade.tachiyomi.util.system.isDebugBuildType
 import eu.kanade.tachiyomi.util.system.isNavigationBarNeedsScrim
@@ -224,6 +226,21 @@ class MainActivity : BaseActivity() {
             finish()
             return
         }
+
+        // KMK -->
+        // Relaunching from the launcher resets the task and drops the reader. If a reading
+        // session was in progress (not deliberately exited), reopen it right away.
+        if (isLaunch && intent?.action == Intent.ACTION_MAIN &&
+            intent.hasCategory(Intent.CATEGORY_LAUNCHER)
+        ) {
+            val readerPreferences = runCatching { Injekt.get<ReaderPreferences>() }.getOrNull()
+            val lastMangaId = readerPreferences?.lastReadingMangaId?.get() ?: -1L
+            val lastChapterId = readerPreferences?.lastReadingChapterId?.get() ?: -1L
+            if (lastMangaId > 0 && lastChapterId > 0) {
+                startActivity(ReaderActivity.newIntent(this, lastMangaId, lastChapterId))
+            }
+        }
+        // KMK <--
 
         // SY -->
         @Suppress("KotlinConstantConditions")

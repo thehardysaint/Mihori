@@ -18,6 +18,12 @@ class ReaderPreferences(
 
     // region General
 
+    // KMK -->
+    /** Last opened manga/chapter, used to reopen the reader after a launcher relaunch. */
+    val lastReadingMangaId: Preference<Long> = preferenceStore.getLong("pref_last_reading_manga_id", -1L)
+    val lastReadingChapterId: Preference<Long> = preferenceStore.getLong("pref_last_reading_chapter_id", -1L)
+    // KMK <--
+
     // SY -->
     val pageTransitionsPager: Preference<Boolean> = preferenceStore.getBoolean("pref_enable_transitions_pager_key", true)
 

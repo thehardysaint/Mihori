@@ -36,33 +36,48 @@ class ChapterCache(
     private val context: Context,
     private val json: Json,
     // SY -->
-    readerPreferences: ReaderPreferences,
+    private val readerPreferences: ReaderPreferences,
     // SY <--
 ) {
 
-    // --> EH
-    private val scope = CoroutineScope(Job() + Dispatchers.Main)
+    // KMK -->
+    // Open the disk cache lazily on first use (from loader threads): opening it here reads
+    // the journal from disk when this object is created, often on the main thread.
+    private val scope = CoroutineScope(Job() + Dispatchers.IO)
 
     /** Cache class used for cache management.  */
-    private var diskCache = setupDiskCache(readerPreferences.cacheSize.get().toLong())
+    @Volatile
+    private var diskCacheInstance: DiskLruCache? = null
+
+    private val diskCache: DiskLruCache
+        get() = diskCacheInstance ?: synchronized(this) {
+            diskCacheInstance ?: setupDiskCache(readerPreferences.cacheSize.get().toLong())
+                .also { diskCacheInstance = it }
+        }
 
     init {
         readerPreferences.cacheSize.changes()
             .drop(1)
-            .onEach {
-                // Save old cache for destruction later
-                val oldCache = diskCache
-                diskCache = setupDiskCache(it.toLong())
-                oldCache.close()
+            .onEach { newSize ->
+                synchronized(this@ChapterCache) {
+                    val oldCache = diskCacheInstance
+                    if (oldCache != null) {
+                        diskCacheInstance = setupDiskCache(newSize.toLong())
+                        oldCache.close()
+                    }
+                }
             }
             .launchIn(scope)
     }
-    // <-- EH
+    // KMK <--
 
     /**
      * Returns directory of cache.
      */
-    private val cacheDir: File = diskCache.directory
+    // KMK -->
+    private val cacheDir: File
+        get() = diskCache.directory
+    // KMK <--
 
     /**
      * Returns real size of directory.
