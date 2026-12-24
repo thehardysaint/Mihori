@@ -176,9 +176,14 @@ internal object ExtensionLoader {
             }
             ?.filter { isPackageAnExtension(it) }
             ?.map { ExtensionInfo(packageInfo = it, isShared = false) }
-            ?: emptySequence()
+            // KMK -->
+            // Materialize once: this sequence re-parses every private APK on each iteration,
+            // and selectExtensionPackage below iterates it once per shared package.
+            ?.toList()
+            // KMK <--
+            ?: emptyList()
 
-        val extPkgs = (sharedExtPkgs + privateExtPkgs)
+        val extPkgs = (sharedExtPkgs.toList() + privateExtPkgs)
             // Remove duplicates. Shared takes priority than private by default
             .distinctBy { it.packageInfo.packageName }
             // Compare version number
@@ -194,17 +199,30 @@ internal object ExtensionLoader {
         // Load each extension concurrently and wait for completion
         return runBlocking {
             // KMK -->
-            val extStores = getExtensionStores.get()
+            // A failing stores lookup must not lose every extension.
+            val extStores = runCatching { getExtensionStores.get() }
+                .onFailure { logcat(LogPriority.ERROR, it) { "Failed to load extension stores" } }
+                .getOrDefault(emptyList())
             // KMK <--
             val deferred = extPkgs.map {
                 async {
-                    loadExtension(
-                        context,
-                        it,
-                        // KMK -->
-                        extStores,
-                        // KMK <--
-                    )
+                    // KMK -->
+                    // One broken extension must not lose all of them: awaitAll fails fast otherwise.
+                    runCatching {
+                        loadExtension(
+                            context,
+                            it,
+                            // KMK -->
+                            extStores,
+                            // KMK <--
+                        )
+                    }.getOrElse { error ->
+                        logcat(LogPriority.ERROR, error) {
+                            "Extension load error: ${it.packageInfo.packageName}"
+                        }
+                        LoadResult.Error
+                    }
+                    // KMK <--
                 }
             }
             deferred.awaitAll()
@@ -431,7 +449,9 @@ internal object ExtensionLoader {
      */
     private fun getSignatures(pkgInfo: PackageInfo): List<String>? {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            val signingInfo = pkgInfo.signingInfo!!
+            // KMK -->
+            val signingInfo = pkgInfo.signingInfo ?: return null
+            // KMK <--
             if (signingInfo.hasMultipleSigners()) {
                 signingInfo.apkContentsSigners
             } else {

@@ -99,7 +99,14 @@ internal class ExtensionInstallReceiver(private val listener: Listener) : Broadc
             logcat(LogPriority.WARN) { "Package name not found" }
             return LoadResult.Error
         }
-        return ExtensionLoader.loadExtensionFromPkgName(context, pkgName)
+        return runCatching { ExtensionLoader.loadExtensionFromPkgName(context, pkgName) }
+            // KMK -->
+            // A broken extension broadcast must not crash the receiver scope.
+            .getOrElse { error ->
+                logcat(LogPriority.ERROR, error) { "Extension load error: $pkgName" }
+                LoadResult.Error
+            }
+        // KMK <--
     }
 
     /**
