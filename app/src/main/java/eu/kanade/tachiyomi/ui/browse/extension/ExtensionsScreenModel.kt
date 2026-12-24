@@ -123,7 +123,10 @@ class ExtensionsScreenModel(
                 .collectLatest { items ->
                     mutableState.update { state ->
                         state.copy(
-                            isLoading = false,
+                            // KMK -->
+                            // Don't report "loaded, none found" while the first load is running.
+                            isLoading = !extensionManager.isInitialized.value,
+                            // KMK <--
                             items = items,
                         )
                     }
@@ -135,6 +138,14 @@ class ExtensionsScreenModel(
         preferences.extensionUpdatesCount.changes()
             .onEach { mutableState.update { state -> state.copy(updates = it) } }
             .launchIn(screenModelScope)
+
+        // KMK -->
+        extensionManager.isInitialized
+            .onEach { initialized ->
+                if (initialized) mutableState.update { it.copy(isLoading = false) }
+            }
+            .launchIn(screenModelScope)
+        // KMK <--
 
         basePreferences.extensionInstaller.changes()
             .onEach { mutableState.update { state -> state.copy(installer = it) } }

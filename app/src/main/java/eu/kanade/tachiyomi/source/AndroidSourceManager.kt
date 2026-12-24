@@ -93,7 +93,16 @@ class AndroidSourceManager(
                 ) { (a, b), c -> Triple(a, b, c) }
                 // KMK <--
                 // SY <--
-                .collectLatest { (extensions, enableExhentai/* KMK --> */, isHentaiEnabled/* KMK <-- */) ->
+                // KMK -->
+                // Extensions load in the background now: the first emission is an empty list,
+                // which must not be treated as "no extensions installed".
+                .combine(extensionManager.isInitialized) { triple, initialized -> triple to initialized }
+                // KMK <--
+                .collectLatest { (triple, isInitialized) ->
+                    // KMK -->
+                    if (!isInitialized) return@collectLatest
+                    val (extensions, enableExhentai, isHentaiEnabled) = triple
+                    // KMK <--
                     val mutableMap = ConcurrentHashMap<Long, Source>(
                         mapOf(
                             LocalSource.ID to LocalSource(

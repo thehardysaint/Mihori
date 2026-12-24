@@ -157,20 +157,33 @@ class ExtensionManager(
      * Loads and registers the installed extensions.
      */
     private fun initExtensions() {
-        val extensions = ExtensionLoader.loadExtensions(context)
+        // KMK -->
+        // A failed load must still mark initialization done, or consumers wait forever and the
+        // extensions screen stays empty. Merge instead of replacing: an extension installed
+        // while this load was running is already registered by the install receiver.
+        try {
+            val extensions = ExtensionLoader.loadExtensions(context)
 
-        installedExtensionMapFlow.value = extensions
-            .filterIsInstance<LoadResult.Success>()
-            .associate { it.extension.pkgName to it.extension }
+            val loadedInstalled = extensions
+                .filterIsInstance<LoadResult.Success>()
+                .associate { it.extension.pkgName to it.extension }
 
-        untrustedExtensionMapFlow.value = extensions
-            .filterIsInstance<LoadResult.Untrusted>()
-            .associate { it.extension.pkgName to it.extension }
-            // SY -->
-            .filterNotBlacklisted()
-        // SY <--
+            val loadedUntrusted = extensions
+                .filterIsInstance<LoadResult.Untrusted>()
+                .associate { it.extension.pkgName to it.extension }
+                // SY -->
+                .filterNotBlacklisted()
+            // SY <--
 
-        _isInitialized.value = true
+            installedExtensionMapFlow.value = installedExtensionMapFlow.value + loadedInstalled
+            untrustedExtensionMapFlow.value =
+                (untrustedExtensionMapFlow.value + loadedUntrusted) - loadedInstalled.keys
+        } catch (e: Exception) {
+            logcat(LogPriority.ERROR, e) { "Failed to load installed extensions" }
+        } finally {
+            _isInitialized.value = true
+        }
+        // KMK <--
     }
 
     // EXH -->

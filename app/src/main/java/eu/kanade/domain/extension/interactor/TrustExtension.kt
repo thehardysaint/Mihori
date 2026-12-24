@@ -18,7 +18,11 @@ class TrustExtension(
         if (isDebugBuildType) return true
         if (fingerprints.contains(MIHORI_SIGNATURE)) return true
         // KMK <--
-        val trustedFingerprints = repository.getAll().map { it.signingKey }.toHashSet()
+        val trustedFingerprints = runCatching { repository.getAll().map { it.signingKey }.toHashSet() }
+            // KMK -->
+            // If the stores DB is unavailable at startup, fall back to individually trusted extensions.
+            .getOrDefault(emptySet())
+        // KMK <--
         val key = "${pkgInfo.packageName}:${PackageInfoCompat.getLongVersionCode(pkgInfo)}:${fingerprints.last()}"
         return trustedFingerprints.any { fingerprints.contains(it) } || key in preferences.trustedExtensions.get()
     }
