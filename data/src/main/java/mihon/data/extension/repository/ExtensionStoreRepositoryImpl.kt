@@ -2,6 +2,7 @@ package mihon.data.extension.repository
 
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.supervisorScope
 import logcat.LogPriority
@@ -54,8 +55,15 @@ class ExtensionStoreRepositoryImpl(
             }
                 .associateBy { it.indexUrl }
                 .toMutableMap()
-            savedStores.values.toList().forEach { store ->
-                service.fetch(store.indexUrl)
+            // KMK -->
+            // Fetch all stores concurrently; the results are still applied one by one below.
+            val fetched = coroutineScope {
+                savedStores.values.toList().map { store ->
+                    async { store to service.fetch(store.indexUrl) }
+                }.awaitAll()
+            }
+            fetched.forEach { (store, fetchResult) ->
+                fetchResult
                     // KMK <--
                     .mapCatching {
                         // KMK -->

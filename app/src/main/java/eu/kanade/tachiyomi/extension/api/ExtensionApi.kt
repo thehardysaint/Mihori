@@ -6,12 +6,11 @@ import eu.kanade.domain.extension.interactor.RefreshExtensionStores
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.tachiyomi.extension.ExtensionManager
 import eu.kanade.tachiyomi.extension.model.Extension
-import eu.kanade.tachiyomi.extension.model.LoadResult
 import eu.kanade.tachiyomi.extension.model.findAvailable
 import eu.kanade.tachiyomi.extension.model.isOutdatedComparedTo
-import eu.kanade.tachiyomi.extension.util.ExtensionLoader
 import exh.source.BlacklistedSources
 import exh.source.ExhPreferences
+import kotlinx.coroutines.flow.first
 import mihon.domain.extension.model.FetchedExtensions
 import mihon.domain.extension.repository.ExtensionStoreRepository
 import mihon.feature.extension.ExtensionAutoUpdater
@@ -66,11 +65,12 @@ internal class ExtensionApi {
         // SY <--
 
         // KMK -->
-        // APK parsing and signature verification are expensive: never do them on the main thread.
-        val installedExtensions = withIOContext { ExtensionLoader.loadExtensions(context) }
+        // Reuse the extensions the manager already loaded instead of parsing every APK and
+        // reloading every source class a second time just to look for updates.
+        extensionManager.isInitialized.first { it }
+        extensionManager.promoteUntrustedExtensions()
+        val installedExtensions = extensionManager.installedExtensionsSnapshot
             // KMK <--
-            .filterIsInstance<LoadResult.Success>()
-            .map { it.extension }
             // SY -->
             .filterNot { it.isBlacklisted(blacklistEnabled) }
         // SY <--
