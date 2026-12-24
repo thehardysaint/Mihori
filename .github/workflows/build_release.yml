@@ -65,7 +65,8 @@ jobs:
         run: |
           # Range from the previous tag itself: counting commits back from HEAD overshoots
           # after merges and pulls already-released commits into the changelog.
-          prev_release_sha=$(git rev-parse --short "${{ steps.last_release.outputs.tag_name }}")
+          # Peel annotated tags to their commit: the compare API rejects tag object SHAs.
+          prev_release_sha=$(git rev-parse --short "${{ steps.last_release.outputs.tag_name }}^{commit}")
           echo "PREV_RELEASE_SHA=$prev_release_sha"
           echo "PREV_RELEASE_SHA=$prev_release_sha" >> $GITHUB_OUTPUT
           echo "PREV_TAG_NAME=${{ steps.last_release.outputs.tag_name }}"
