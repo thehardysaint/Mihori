@@ -10,10 +10,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import cafe.adriel.voyager.core.model.rememberScreenModel
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import eu.kanade.core.preference.asState
 import eu.kanade.domain.source.model.installedExtension
 import eu.kanade.presentation.browse.SourceCategoriesDialog
 import eu.kanade.presentation.browse.SourceOptionsDialog
@@ -34,6 +37,8 @@ import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.i18n.stringResource
+import uy.kohesive.injekt.Injekt
+import uy.kohesive.injekt.api.get
 
 @Composable
 fun Screen.sourcesTab(
@@ -42,6 +47,17 @@ fun Screen.sourcesTab(
     val navigator = LocalNavigator.currentOrThrow
     val screenModel = rememberScreenModel { SourcesScreenModel(smartSearchConfig = smartSearchConfig) }
     val state by screenModel.state.collectAsState()
+    // KMK -->
+    val scope = rememberCoroutineScope()
+    val enabledLanguages by remember {
+        Injekt.get<eu.kanade.domain.source.service.SourcePreferences>().enabledLanguages
+    }.asState(scope)
+    val languagesLabel = if ("all" in enabledLanguages) {
+        stringResource(KMR.strings.languages_filter_all)
+    } else {
+        stringResource(KMR.strings.languages_filter_count, enabledLanguages.size.toString())
+    }
+    // KMK <--
 
     return TabContent(
         // SY -->
@@ -98,6 +114,9 @@ fun Screen.sourcesTab(
                 onLongClickItem = screenModel::showSourceDialog,
                 // KMK -->
                 onChangeSearchQuery = screenModel::search,
+                onClickLanguageFilter = { navigator.push(SourcesFilterScreen()) },
+                languagesLabel = languagesLabel,
+                onToggleNsfwOnly = screenModel::toggleNsfwOnly,
                 // KMK <--
             )
 

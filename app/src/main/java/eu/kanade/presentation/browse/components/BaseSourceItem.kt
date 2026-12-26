@@ -91,12 +91,8 @@ private val defaultContent: @Composable RowScope.(
 
             // KMK -->
             if (source.installedExtension?.isNsfw == true) {
-                Text(
-                    text = stringResource(MR.strings.ext_nsfw_short).uppercase(),
-                    color = MaterialTheme.colorScheme.error,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.bodySmall,
+                eu.kanade.presentation.mihon.components.MihoriLabelBadge(
+                    label = stringResource(MR.strings.ext_nsfw_short).uppercase(),
                 )
             }
         }

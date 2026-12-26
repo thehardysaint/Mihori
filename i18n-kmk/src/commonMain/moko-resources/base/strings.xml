@@ -401,5 +401,11 @@
     <string name="app_section">App</string>
     <string name="profile_empty_slot">Profile</string>
     <string name="ext_updates_banner">%1$s extension updates available</string>
+    <string name="ext_updates_banner_subtitle">Tap to review and update</string>
+    <string name="action_view">View</string>
+    <string name="languages_filter_all">Languages: All</string>
+    <string name="languages_filter_count">Languages: %1$d</string>
+    <string name="nsfw_shown">18+ shown</string>
+    <string name="nsfw_hidden">18+ hidden</string>
     <string name="source_not_installed_hint">This source extension isn\'t installed. Install it from Browse to open this entry.</string>
 </resources>
