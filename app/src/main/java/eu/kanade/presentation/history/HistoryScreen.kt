@@ -1,6 +1,7 @@
 package eu.kanade.presentation.history
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.items
@@ -168,73 +169,78 @@ private fun HistoryScreenContent(
     FastScrollLazyColumn(
         contentPadding = contentPadding,
     ) {
-        items(
-            items = history,
-            key = { "history-${it.hashCode()}" },
-            contentType = {
-                when (it) {
-                    is HistoryUiModel.Header -> "header"
-                    is HistoryUiModel.Item -> "item"
-                }
-            },
-        ) { item ->
+        // KMK -->
+        history.forEach { item ->
             when (item) {
                 is HistoryUiModel.Header -> {
-                    ListGroupHeader(
-                        modifier = Modifier.animateItemFastScroll(),
-                        text = relativeDateText(item.date),
-                    )
+                    stickyHeader(
+                        key = "history-${item.hashCode()}",
+                        contentType = "header",
+                    ) {
+                        ListGroupHeader(
+                            modifier = Modifier.animateItemFastScroll()
+                                .background(MaterialTheme.colorScheme.background),
+                            text = relativeDateText(item.date),
+                        )
+                    }
                 }
                 is HistoryUiModel.Item -> {
-                    val value = item.item
-                    // KMK -->
-                    val isSelected = remember(state.selection) { value.chapterId in state.selection }
-                    // KMK <--
-                    HistoryItem(
-                        modifier = Modifier.animateItemFastScroll(),
-                        history = value,
-                        onClickCover = { onClickCover(value) },
+                    item(
+                        key = "history-${item.hashCode()}",
+                        contentType = "item",
+                    ) {
+                        // KMK <--
+                        val value = item.item
                         // KMK -->
-                        onClick = {
-                            when {
-                                selectionMode -> onHistorySelected(
+                        val isSelected = remember(state.selection) { value.chapterId in state.selection }
+                        // KMK <--
+                        HistoryItem(
+                            modifier = Modifier.animateItemFastScroll(),
+                            history = value,
+                            onClickCover = { onClickCover(value) },
+                            // KMK -->
+                            onClick = {
+                                when {
+                                    selectionMode -> onHistorySelected(
+                                        item.item,
+                                        HistorySelectionOptions(
+                                            selected = !isSelected,
+                                            fromLongPress = false,
+                                        ),
+                                    )
+                                    else -> onClickResume(value)
+                                }
+                            },
+                            onLongClick = {
+                                onHistorySelected(
                                     item.item,
                                     HistorySelectionOptions(
                                         selected = !isSelected,
-                                        fromLongPress = false,
+                                        fromLongPress = true,
                                     ),
                                 )
-                                else -> onClickResume(value)
-                            }
-                        },
-                        onLongClick = {
-                            onHistorySelected(
-                                item.item,
-                                HistorySelectionOptions(
-                                    selected = !isSelected,
-                                    fromLongPress = true,
-                                ),
-                            )
-                        },
-                        // KMK <--
-                        onClickDelete = { onClickDelete(value) },
-                        onClickFavorite = { onClickFavorite(value) },
-                        // KMK -->
-                        selected = isSelected,
-                        readProgress = value.lastPageRead
-                            .takeIf { !value.read && it > 0L }
-                            ?.let {
-                                stringResource(
-                                    MR.strings.chapter_progress,
-                                    it + 1,
-                                )
                             },
-                        hasUnread = value.unreadCount > 0,
-                        usePanoramaCover = usePanoramaCover,
-                        // KMK <--
-                    )
+                            // KMK <--
+                            onClickDelete = { onClickDelete(value) },
+                            onClickFavorite = { onClickFavorite(value) },
+                            // KMK -->
+                            selected = isSelected,
+                            readProgress = value.lastPageRead
+                                .takeIf { !value.read && it > 0L }
+                                ?.let {
+                                    stringResource(
+                                        MR.strings.chapter_progress,
+                                        it + 1,
+                                    )
+                                },
+                            hasUnread = value.unreadCount > 0,
+                            usePanoramaCover = usePanoramaCover,
+                            // KMK <--
+                        )
+                    }
                 }
             }
+            // KMK <--
         }
     }
 }

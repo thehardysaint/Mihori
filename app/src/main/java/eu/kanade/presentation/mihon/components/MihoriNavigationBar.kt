@@ -110,8 +110,6 @@ private fun RowScope.MihoriNavBarItem(
     Column(
         modifier = Modifier
             .weight(1f)
-            .clip(MihoriShapes.Pill)
-            .background(indicatorColor)
             .semantics {
                 this.selected = selected
                 if (item.badgeDescription != null) this.contentDescription = item.badgeDescription
@@ -125,15 +123,23 @@ private fun RowScope.MihoriNavBarItem(
             contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 2.dp),
             modifier = Modifier.height(if (showLabel) 44.dp else 48.dp),
         ) {
-            BadgedBox(
-                badge = {
-                    if (item.badge != null && item.badge > 0) {
-                        MihoriBadge(count = item.badge, accent = true)
-                    }
-                },
+            Box(
+                modifier = Modifier
+                    .clip(MihoriShapes.Pill)
+                    .background(indicatorColor)
+                    .size(width = 56.dp, height = 32.dp),
+                contentAlignment = Alignment.Center,
             ) {
-                Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
-                    item.icon(selected)
+                BadgedBox(
+                    badge = {
+                        if (item.badge != null && item.badge > 0) {
+                            MihoriBadge(count = item.badge, accent = true)
+                        }
+                    },
+                ) {
+                    Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+                        item.icon(selected)
+                    }
                 }
             }
         }

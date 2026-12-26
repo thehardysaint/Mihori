@@ -8,6 +8,7 @@ import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Circle
@@ -109,110 +111,107 @@ internal fun LazyListScope.updatesUiItems(
     onUpdateSwipe: (UpdatesItem, LibraryPreferences.ChapterSwipeAction) -> Unit,
     // KMK <--
 ) {
-    items(
-        items = uiModels,
-        contentType = {
-            when (it) {
-                is UpdatesUiModel.Header -> "header"
-                is UpdatesUiModel.Item -> "item"
-            }
-        },
-        key = {
-            when (it) {
-                is UpdatesUiModel.Header -> "updatesHeader-${it.hashCode()}"
-                is UpdatesUiModel.Item -> "updates-${it.item.update.mangaId}-${it.item.update.chapterId}"
-            }
-        },
-    ) { item ->
+    // KMK -->
+    uiModels.forEach { item ->
         when (item) {
             is UpdatesUiModel.Header -> {
-                // KMK -->
-                DateHeading(
-                    modifier = Modifier.animateItemFastScroll()
-                        .padding(top = MaterialTheme.padding.extraSmall),
-                    date = item.date,
-                    mangaCount = item.mangaCount,
-                )
-                // KMK <--
+                stickyHeader(
+                    key = "updatesHeader-${item.hashCode()}",
+                    contentType = "header",
+                ) {
+                    DateHeading(
+                        modifier = Modifier.animateItemFastScroll()
+                            .background(MaterialTheme.colorScheme.background)
+                            .padding(top = MaterialTheme.padding.extraSmall),
+                        date = item.date,
+                        mangaCount = item.mangaCount,
+                    )
+                }
             }
             is UpdatesUiModel.Item -> {
-                val updatesItem = item.item
-                // KMK -->
-                val isLeader = item is UpdatesUiModel.Leader
-                val isExpanded = expandedState.contains(updatesItem.update.groupByDateAndManga())
-
-                AnimatedVisibility(
-                    visible = isLeader || isExpanded,
-                    enter = fadeIn() + expandVertically(),
-                    exit = fadeOut() + shrinkVertically(),
+                item(
+                    key = "updates-${item.item.update.mangaId}-${item.item.update.chapterId}",
+                    contentType = "item",
                 ) {
                     // KMK <--
-                    UpdatesUiItem(
-                        modifier = Modifier.animateItemFastScroll(),
-                        update = updatesItem.update,
-                        selected = updatesItem.selected,
-                        readProgress = updatesItem.update.lastPageRead
-                            .takeIf {
-                                /* SY --> */(
-                                    !updatesItem.update.read ||
-                                        (preserveReadingPosition && updatesItem.isEhBasedUpdate())
-                                    )/* SY <-- */ &&
-                                    it > 0L
-                            }
-                            ?.let {
-                                stringResource(
-                                    MR.strings.chapter_progress,
-                                    it + 1,
-                                )
-                            },
-                        onLongClick = {
-                            onUpdateSelected(
-                                updatesItem,
-                                // KMK -->
-                                UpdateSelectionOptions(
-                                    selected = !updatesItem.selected,
-                                    fromLongPress = true,
-                                    isGroup = isLeader && item.isExpandable,
-                                    isExpanded = isExpanded,
-                                ),
-                                // KMK <--
-                            )
-                        },
-                        onClick = {
-                            when {
-                                selectionMode -> onUpdateSelected(
+                    val updatesItem = item.item
+                    // KMK -->
+                    val isLeader = item is UpdatesUiModel.Leader
+                    val isExpanded = expandedState.contains(updatesItem.update.groupByDateAndManga())
+
+                    AnimatedVisibility(
+                        visible = isLeader || isExpanded,
+                        enter = fadeIn() + expandVertically(),
+                        exit = fadeOut() + shrinkVertically(),
+                    ) {
+                        // KMK <--
+                        UpdatesUiItem(
+                            modifier = Modifier.animateItemFastScroll(),
+                            update = updatesItem.update,
+                            selected = updatesItem.selected,
+                            readProgress = updatesItem.update.lastPageRead
+                                .takeIf {
+                                    /* SY --> */(
+                                        !updatesItem.update.read ||
+                                            (preserveReadingPosition && updatesItem.isEhBasedUpdate())
+                                        )/* SY <-- */ &&
+                                        it > 0L
+                                }
+                                ?.let {
+                                    stringResource(
+                                        MR.strings.chapter_progress,
+                                        it + 1,
+                                    )
+                                },
+                            onLongClick = {
+                                onUpdateSelected(
                                     updatesItem,
                                     // KMK -->
                                     UpdateSelectionOptions(
                                         selected = !updatesItem.selected,
-                                        fromLongPress = false,
+                                        fromLongPress = true,
                                         isGroup = isLeader && item.isExpandable,
                                         isExpanded = isExpanded,
                                     ),
                                     // KMK <--
                                 )
-                                else -> onClickUpdate(updatesItem)
-                            }
-                        },
-                        onClickCover = { onClickCover(updatesItem) }.takeIf { !selectionMode },
-                        onDownloadChapter = { action: ChapterDownloadAction ->
-                            onDownloadChapter(listOf(updatesItem), action)
-                        }.takeIf { !selectionMode },
-                        downloadStateProvider = updatesItem.downloadStateProvider,
-                        downloadProgressProvider = updatesItem.downloadProgressProvider,
-                        // KMK -->
-                        updateSwipeStartAction = updateSwipeStartAction,
-                        updateSwipeEndAction = updateSwipeEndAction,
-                        onUpdateSwipe = {
-                            onUpdateSwipe(updatesItem, it)
-                        },
-                        isLeader = isLeader,
-                        isExpandable = item.isExpandable,
-                        expanded = isExpanded,
-                        collapseToggle = collapseToggle,
-                        usePanoramaCover = usePanoramaCover,
-                        // KMK <--
-                    )
+                            },
+                            onClick = {
+                                when {
+                                    selectionMode -> onUpdateSelected(
+                                        updatesItem,
+                                        // KMK -->
+                                        UpdateSelectionOptions(
+                                            selected = !updatesItem.selected,
+                                            fromLongPress = false,
+                                            isGroup = isLeader && item.isExpandable,
+                                            isExpanded = isExpanded,
+                                        ),
+                                        // KMK <--
+                                    )
+                                    else -> onClickUpdate(updatesItem)
+                                }
+                            },
+                            onClickCover = { onClickCover(updatesItem) }.takeIf { !selectionMode },
+                            onDownloadChapter = { action: ChapterDownloadAction ->
+                                onDownloadChapter(listOf(updatesItem), action)
+                            }.takeIf { !selectionMode },
+                            downloadStateProvider = updatesItem.downloadStateProvider,
+                            downloadProgressProvider = updatesItem.downloadProgressProvider,
+                            // KMK -->
+                            updateSwipeStartAction = updateSwipeStartAction,
+                            updateSwipeEndAction = updateSwipeEndAction,
+                            onUpdateSwipe = {
+                                onUpdateSwipe(updatesItem, it)
+                            },
+                            isLeader = isLeader,
+                            isExpandable = item.isExpandable,
+                            expanded = isExpanded,
+                            collapseToggle = collapseToggle,
+                            usePanoramaCover = usePanoramaCover,
+                            // KMK <--
+                        )
+                    }
                 }
             }
         }
@@ -311,6 +310,7 @@ private fun UpdatesUiItem(
                             .width(UpdateItemWidth),
                         bgColor = bgColor ?: MaterialTheme.colorScheme.surface.takeIf { selected },
                         tint = onBgColor,
+                        shape = RoundedCornerShape(12.dp),
                         size = MangaCover.Size.Medium,
                     )
                 } else {
@@ -323,6 +323,7 @@ private fun UpdatesUiItem(
                             // KMK -->
                             bgColor = bgColor,
                             tint = onBgColor,
+                            shape = RoundedCornerShape(12.dp),
                             size = MangaCover.Size.Medium,
                             onCoverLoaded = { _, result ->
                                 val image = result.result.image
@@ -342,6 +343,7 @@ private fun UpdatesUiItem(
                             // KMK -->
                             bgColor = bgColor,
                             tint = onBgColor,
+                            shape = RoundedCornerShape(12.dp),
                             size = MangaCover.Size.Medium,
                             onCoverLoaded = { _, result ->
                                 val image = result.result.image
