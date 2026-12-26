@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Circle
 import androidx.compose.material.icons.outlined.Delete
@@ -97,6 +98,7 @@ fun HistoryItem(
                 modifier = Modifier.fillMaxHeight(),
                 bgColor = bgColor ?: MaterialTheme.colorScheme.surface.takeIf { selected },
                 tint = onBgColor,
+                shape = RoundedCornerShape(12.dp),
                 size = MangaCover.Size.Medium,
             )
         } else {
@@ -116,6 +118,7 @@ fun HistoryItem(
                     // KMK -->
                     bgColor = bgColor,
                     tint = onBgColor,
+                    shape = RoundedCornerShape(12.dp),
                     size = MangaCover.Size.Medium,
                     onCoverLoaded = { _, result ->
                         val image = result.result.image
@@ -140,6 +143,7 @@ fun HistoryItem(
                     // KMK -->
                     bgColor = bgColor,
                     tint = onBgColor,
+                    shape = RoundedCornerShape(12.dp),
                     size = MangaCover.Size.Medium,
                     onCoverLoaded = { _, result ->
                         val image = result.result.image

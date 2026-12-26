@@ -42,6 +42,9 @@ fun LibraryPager(
     onClickManga: (Category, LibraryManga) -> Unit,
     onLongClickManga: (Category, LibraryManga) -> Unit,
     onClickContinueReading: ((LibraryManga) -> Unit)?,
+    // KMK -->
+    titleOnCover: Boolean = true,
+    // KMK <--
 ) {
     HorizontalPager(
         modifier = Modifier.fillMaxSize(),
@@ -103,6 +106,9 @@ fun LibraryPager(
                     onClickContinueReading = onClickContinueReading,
                     searchQuery = searchQuery,
                     onGlobalSearchClicked = onGlobalSearchClicked,
+                    // KMK -->
+                    titleOnCover = titleOnCover,
+                    // KMK <--
                 )
             }
             LibraryDisplayMode.ComfortableGrid -> {

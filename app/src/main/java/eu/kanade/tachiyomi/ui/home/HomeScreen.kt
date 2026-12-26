@@ -11,13 +11,8 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -26,11 +21,8 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.util.fastFilter
-import androidx.compose.ui.util.fastForEach
+import androidx.compose.ui.util.fastMap
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import cafe.adriel.voyager.navigator.tab.LocalTabNavigator
@@ -38,6 +30,9 @@ import cafe.adriel.voyager.navigator.tab.TabNavigator
 import eu.kanade.core.preference.asState
 import eu.kanade.domain.source.service.SourcePreferences
 import eu.kanade.domain.ui.UiPreferences
+import eu.kanade.presentation.mihon.components.MihoriNavItem
+import eu.kanade.presentation.mihon.components.MihoriNavigationBar
+import eu.kanade.presentation.mihon.components.MihoriNavigationRail
 import eu.kanade.presentation.util.Screen
 import eu.kanade.presentation.util.isTabletUi
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
@@ -58,8 +53,6 @@ import soup.compose.material.motion.animation.materialFadeThroughIn
 import soup.compose.material.motion.animation.materialFadeThroughOut
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.i18n.MR
-import tachiyomi.presentation.core.components.material.NavigationBar
-import tachiyomi.presentation.core.components.material.NavigationRail
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import uy.kohesive.injekt.Injekt
@@ -97,25 +90,68 @@ object HomeScreen : Screen() {
             Injekt.get<UiPreferences>().bottomBarLabels.asState(scope)
         }
         // SY <--
+        // KMK -->
+        val badges by produceState(initialValue = emptyMap<String, Int>()) {
+            combine(
+                Injekt.get<LibraryPreferences>().newShowUpdatesCount.changes(),
+                Injekt.get<LibraryPreferences>().newUpdatesCount.changes(),
+                Injekt.get<SourcePreferences>().extensionUpdatesCount.changes(),
+            ) { show, updates, extensionUpdates ->
+                buildMap {
+                    if (show && updates > 0) put(UpdatesTab.key, updates)
+                    if (extensionUpdates > 0) put(BrowseTab.key, extensionUpdates)
+                }
+            }.collectLatest { value = it }
+        }
 
         TabNavigator(
             tab = LibraryTab,
             key = TabNavigatorKey,
         ) { tabNavigator ->
+            // KMK -->
+            @Composable
+            fun navItem(tab: eu.kanade.presentation.util.Tab): MihoriNavItem = MihoriNavItem(
+                key = tab.key,
+                label = tab.options.title,
+                icon = { NavigationIconItem(tab) },
+                badge = badges[tab.key],
+                badgeDescription = when (tab) {
+                    UpdatesTab -> pluralStringResource(
+                        MR.plurals.notification_chapters_generic,
+                        count = badges[UpdatesTab.key] ?: 0,
+                        badges[UpdatesTab.key] ?: 0,
+                    )
+                    BrowseTab -> pluralStringResource(
+                        MR.plurals.update_check_notification_ext_updates,
+                        count = badges[BrowseTab.key] ?: 0,
+                        badges[BrowseTab.key] ?: 0,
+                    )
+                    else -> null
+                },
+                enabled = tab.isEnabled(),
+                onClick = {
+                    if (tabNavigator.current::class == tab::class) {
+                        scope.launch { tab.onReselect(navigator) }
+                    } else {
+                        tabNavigator.current = tab
+                    }
+                },
+            )
+            val navItems = TABS.fastFilter { it.isEnabled() }.map { navItem(it) }
+            val selectedNavKey = tabNavigator.current.key
+            // KMK <--
             // Provide usable navigator to content screen
             CompositionLocalProvider(LocalNavigator provides navigator) {
                 Scaffold(
                     startBar = {
                         if (isTabletUi()) {
-                            NavigationRail {
-                                TABS
-                                    // SY -->
-                                    .fastFilter { it.isEnabled() }
-                                    // SY <--
-                                    .fastForEach {
-                                        NavigationRailItem(it/* SY --> */, alwaysShowLabel/* SY <-- */)
-                                    }
-                            }
+                            // KMK -->
+                            MihoriNavigationRail(
+                                items = navItems,
+                                selectedKey = selectedNavKey,
+                                showLabels = alwaysShowLabel,
+                            )
+                            // KMK <--
                         }
                     },
                     bottomBar = {
@@ -128,15 +164,13 @@ object HomeScreen : Screen() {
                                 enter = expandVertically(),
                                 exit = shrinkVertically(),
                             ) {
-                                NavigationBar {
-                                    TABS
-                                        // SY -->
-                                        .fastFilter { it.isEnabled() }
-                                        // SY <--
-                                        .fastForEach {
-                                            NavigationBarItem(it/* SY --> */, alwaysShowLabel/* SY <-- */)
-                                        }
-                                }
+                                // KMK -->
+                                MihoriNavigationBar(
+                                    items = navItems,
+                                    selectedKey = selectedNavKey,
+                                    showLabels = alwaysShowLabel,
+                                )
+                                // KMK <--
                             }
                         }
                     },
@@ -211,126 +245,11 @@ object HomeScreen : Screen() {
     }
 
     @Composable
-    private fun RowScope.NavigationBarItem(
-        tab: eu.kanade.presentation.util.Tab,
-        // SY -->
-        alwaysShowLabel: Boolean,
-        // SY <--
-    ) {
-        val tabNavigator = LocalTabNavigator.current
-        val navigator = LocalNavigator.currentOrThrow
-        val scope = rememberCoroutineScope()
-        val selected = tabNavigator.current::class == tab::class
-        NavigationBarItem(
-            selected = selected,
-            onClick = {
-                if (!selected) {
-                    tabNavigator.current = tab
-                } else {
-                    scope.launch { tab.onReselect(navigator) }
-                }
-            },
-            icon = { NavigationIconItem(tab) },
-            label = {
-                Text(
-                    text = tab.options.title,
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            },
-            alwaysShowLabel = /* SY --> */alwaysShowLabel, /* SY <-- */
-        )
-    }
-
-    @Composable
-    fun NavigationRailItem(
-        tab: eu.kanade.presentation.util.Tab,
-        // SY -->
-        alwaysShowLabel: Boolean,
-        // SY <--
-    ) {
-        val tabNavigator = LocalTabNavigator.current
-        val navigator = LocalNavigator.currentOrThrow
-        val scope = rememberCoroutineScope()
-        val selected = tabNavigator.current::class == tab::class
-        NavigationRailItem(
-            selected = selected,
-            onClick = {
-                if (!selected) {
-                    tabNavigator.current = tab
-                } else {
-                    scope.launch { tab.onReselect(navigator) }
-                }
-            },
-            icon = { NavigationIconItem(tab) },
-            label = {
-                Text(
-                    text = tab.options.title,
-                    style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            },
-            alwaysShowLabel = /* SY --> */alwaysShowLabel, /* SY <-- */
-        )
-    }
-
-    @Composable
     private fun NavigationIconItem(tab: eu.kanade.presentation.util.Tab) {
-        BadgedBox(
-            badge = {
-                when {
-                    tab is UpdatesTab -> {
-                        val count by produceState(initialValue = 0) {
-                            val pref = Injekt.get<LibraryPreferences>()
-                            combine(
-                                pref.newShowUpdatesCount.changes(),
-                                pref.newUpdatesCount.changes(),
-                            ) { show, count -> if (show) count else 0 }
-                                .collectLatest { value = it }
-                        }
-                        if (count > 0) {
-                            Badge {
-                                val desc = pluralStringResource(
-                                    MR.plurals.notification_chapters_generic,
-                                    count = count,
-                                    count,
-                                )
-                                Text(
-                                    text = count.toString(),
-                                    modifier = Modifier.semantics { contentDescription = desc },
-                                )
-                            }
-                        }
-                    }
-                    BrowseTab::class.isInstance(tab) -> {
-                        val count by produceState(initialValue = 0) {
-                            Injekt.get<SourcePreferences>().extensionUpdatesCount.changes()
-                                .collectLatest { value = it }
-                        }
-                        if (count > 0) {
-                            Badge {
-                                val desc = pluralStringResource(
-                                    MR.plurals.update_check_notification_ext_updates,
-                                    count = count,
-                                    count,
-                                )
-                                Text(
-                                    text = count.toString(),
-                                    modifier = Modifier.semantics { contentDescription = desc },
-                                )
-                            }
-                        }
-                    }
-                }
-            },
-        ) {
-            Icon(
-                painter = tab.options.icon!!,
-                contentDescription = tab.options.title,
-            )
-        }
+        Icon(
+            painter = tab.options.icon!!,
+            contentDescription = tab.options.title,
+        )
     }
 
     suspend fun search(query: String) {

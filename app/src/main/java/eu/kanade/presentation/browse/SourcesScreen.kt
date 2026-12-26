@@ -3,6 +3,7 @@ package eu.kanade.presentation.browse
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -29,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
@@ -37,6 +39,7 @@ import eu.kanade.domain.source.model.installedExtension
 import eu.kanade.presentation.browse.components.BaseSourceItem
 import eu.kanade.presentation.components.AnimatedFloatingSearchBox
 import eu.kanade.presentation.components.SOURCE_SEARCH_BOX_HEIGHT
+import eu.kanade.presentation.mihon.components.MihoriChip
 import eu.kanade.presentation.util.animateItemFastScroll
 import eu.kanade.tachiyomi.ui.browse.source.SourcesScreenModel
 import eu.kanade.tachiyomi.ui.browse.source.browse.BrowseSourceScreenModel.Listing
@@ -71,6 +74,9 @@ fun SourcesScreen(
     // KMK -->
     @Suppress("UNUSED_PARAMETER") modifier: Modifier = Modifier,
     onChangeSearchQuery: (String?) -> Unit,
+    onClickLanguageFilter: () -> Unit = {},
+    languagesLabel: String = "",
+    onToggleNsfwOnly: () -> Unit = {},
     // KMK <--
 ) {
     // KMK -->
@@ -102,6 +108,31 @@ fun SourcesScreen(
                 contentPadding = PaddingValues(top = searchBoxHeight),
                 // KMK <--
             ) {
+                // KMK -->
+                item(key = "source-filter-chips", contentType = "chips") {
+                    androidx.compose.foundation.layout.Row(
+                        modifier = Modifier
+                            .animateItemFastScroll()
+                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        if (languagesLabel.isNotEmpty()) {
+                            MihoriChip(
+                                label = languagesLabel,
+                                selected = false,
+                                onClick = onClickLanguageFilter,
+                            )
+                        }
+                        MihoriChip(
+                            label = stringResource(
+                                if (state.nsfwOnly) KMR.strings.nsfw_shown else KMR.strings.nsfw_hidden,
+                            ),
+                            selected = state.nsfwOnly,
+                            onClick = onToggleNsfwOnly,
+                        )
+                    }
+                }
+                // KMK <--
                 state.items.forEach { model ->
                     when (model) {
                         is SourceUiModel.Header -> {
@@ -201,7 +232,12 @@ private fun SourceItem(
     modifier: Modifier = Modifier,
 ) {
     BaseSourceItem(
-        modifier = modifier,
+        // KMK -->
+        modifier = modifier
+            .padding(horizontal = 12.dp, vertical = 3.dp)
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer),
+        // KMK <--
         source = source,
         onClickItem = { onClickItem(source, Listing.Popular) },
         onLongClickItem = { onLongClickItem(source) },
