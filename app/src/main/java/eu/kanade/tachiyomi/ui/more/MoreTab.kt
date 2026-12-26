@@ -71,6 +71,9 @@ data object MoreTab : Tab {
         val navigator = LocalNavigator.currentOrThrow
         val screenModel = rememberScreenModel { MoreScreenModel() }
         val downloadQueueState by screenModel.downloadQueueState.collectAsState()
+        // KMK -->
+        val libraryUpdateErrorCount by screenModel.libraryUpdateErrorCount.collectAsState()
+        // KMK <--
         MoreScreen(
             downloadQueueStateProvider = { downloadQueueState },
             downloadedOnly = screenModel.downloadedOnly,
@@ -94,6 +97,7 @@ data object MoreTab : Tab {
             // SY <--
             // KMK -->
             onClickLibraryUpdateErrors = { navigator.push(LibraryUpdateErrorScreen()) },
+            libraryUpdateErrorCount = libraryUpdateErrorCount,
             // KMK <--
         )
 
@@ -110,6 +114,9 @@ data object MoreTab : Tab {
 private class MoreScreenModel(
     private val downloadManager: DownloadManager = Injekt.get(),
     preferences: BasePreferences = Injekt.get(),
+    // KMK -->
+    private val getLibraryUpdateErrorWithRelations: tachiyomi.domain.libraryUpdateError.interactor.GetLibraryUpdateErrorWithRelations = Injekt.get(),
+    // KMK <--
     // SY -->
     uiPreferences: UiPreferences = Injekt.get(),
     // SY <--
@@ -125,6 +132,11 @@ private class MoreScreenModel(
 
     private var _downloadQueueState: MutableStateFlow<DownloadQueueState> = MutableStateFlow(DownloadQueueState.Stopped)
     val downloadQueueState: StateFlow<DownloadQueueState> = _downloadQueueState.asStateFlow()
+
+    // KMK -->
+    private val _libraryUpdateErrorCount = MutableStateFlow(0)
+    val libraryUpdateErrorCount: StateFlow<Int> = _libraryUpdateErrorCount.asStateFlow()
+    // KMK <--
 
     init {
         // Handle running/paused status change and queue progress updating
@@ -142,6 +154,15 @@ private class MoreScreenModel(
                     }
                 }
         }
+
+        // KMK -->
+        screenModelScope.launchIO {
+            getLibraryUpdateErrorWithRelations.subscribeAll()
+                .collectLatest { errors ->
+                    _libraryUpdateErrorCount.value = errors.size
+                }
+        }
+        // KMK <--
     }
 }
 

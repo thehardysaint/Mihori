@@ -3,19 +3,22 @@ package eu.kanade.presentation.more
 import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
-import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.automirrored.outlined.Label
 import androidx.compose.material.icons.automirrored.outlined.PlaylistAdd
-import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.GetApp
 import androidx.compose.material.icons.outlined.History
@@ -27,23 +30,26 @@ import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import eu.kanade.presentation.more.settings.widget.SwitchPreferenceWidget
-import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
+import eu.kanade.presentation.mihon.components.MihoriBadge
+import eu.kanade.presentation.mihon.components.MihoriCard
+import eu.kanade.presentation.mihon.components.MihoriSectionHeader
+import eu.kanade.presentation.mihon.components.MihoriShapes
 import eu.kanade.presentation.theme.TachiyomiPreviewTheme
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.more.DownloadQueueState
-import eu.kanade.tachiyomi.util.system.openInBrowser
 import exh.pref.DelegateSourcePreferences
 import exh.source.ExhPreferences
 import tachiyomi.core.common.Constants
@@ -52,8 +58,6 @@ import tachiyomi.i18n.kmk.KMR
 import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.components.ScrollbarLazyColumn
 import tachiyomi.presentation.core.components.material.Scaffold
-import tachiyomi.presentation.core.components.material.TextButton
-import tachiyomi.presentation.core.components.material.padding
 import tachiyomi.presentation.core.i18n.pluralStringResource
 import tachiyomi.presentation.core.i18n.stringResource
 import uy.kohesive.injekt.Injekt
@@ -81,6 +85,7 @@ fun MoreScreen(
     onClickHistory: () -> Unit,
     // KMK -->
     onClickLibraryUpdateErrors: () -> Unit,
+    libraryUpdateErrorCount: Int = 0,
     // KMK <--
 ) {
     val uriHandler = LocalUriHandler.current
@@ -98,147 +103,193 @@ fun MoreScreen(
                 LogoHeader()
             }
             item {
-                SwitchPreferenceWidget(
-                    title = stringResource(MR.strings.label_downloaded_only),
-                    subtitle = stringResource(MR.strings.downloaded_only_summary),
-                    icon = Icons.Outlined.CloudOff,
-                    checked = downloadedOnly,
-                    onCheckedChanged = onDownloadedOnlyChange,
-                )
+                // KMK -->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    ToggleTile(
+                        title = stringResource(MR.strings.label_downloaded_only),
+                        subtitle = stringResource(MR.strings.downloaded_only_summary),
+                        icon = {
+                            Icon(
+                                imageVector = Icons.Outlined.CloudOff,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        },
+                        checked = downloadedOnly,
+                        onCheckedChange = onDownloadedOnlyChange,
+                        modifier = Modifier.weight(1f),
+                    )
+                    ToggleTile(
+                        title = stringResource(MR.strings.pref_incognito_mode),
+                        subtitle = stringResource(MR.strings.pref_incognito_mode_summary),
+                        icon = {
+                            Icon(
+                                painter = rememberAnimatedVectorPainter(
+                                    AnimatedImageVector.animatedVectorResource(R.drawable.anim_incognito),
+                                    incognitoMode,
+                                ),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        },
+                        checked = incognitoMode,
+                        onCheckedChange = onIncognitoModeChange,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                // KMK <--
             }
-            item {
-                SwitchPreferenceWidget(
-                    title = stringResource(MR.strings.pref_incognito_mode),
-                    subtitle = stringResource(MR.strings.pref_incognito_mode_summary),
-                    // KMK -->
-                    icon = rememberAnimatedVectorPainter(
-                        AnimatedImageVector.animatedVectorResource(R.drawable.anim_incognito),
-                        incognitoMode,
-                    ),
-                    // KMK <--
-                    checked = incognitoMode,
-                    onCheckedChanged = onIncognitoModeChange,
-                )
-            }
-
-            item { HorizontalDivider() }
 
             // SY -->
-            if (!showNavUpdates) {
+            if (!showNavUpdates || !showNavHistory) {
                 item {
-                    TextPreferenceWidget(
-                        title = stringResource(MR.strings.label_recent_updates),
-                        icon = Icons.Outlined.NewReleases,
-                        onPreferenceClick = onClickUpdates,
-                    )
-                }
-            }
-            if (!showNavHistory) {
-                item {
-                    TextPreferenceWidget(
-                        title = stringResource(MR.strings.label_recent_manga),
-                        icon = Icons.Outlined.History,
-                        onPreferenceClick = onClickHistory,
-                    )
-                }
-            }
-            // SY <--
-
-            item {
-                val downloadQueueState = downloadQueueStateProvider()
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.label_download_queue),
-                    subtitle = when (downloadQueueState) {
-                        DownloadQueueState.Stopped -> null
-                        is DownloadQueueState.Paused -> {
-                            val pending = downloadQueueState.pending
-                            if (pending == 0) {
-                                stringResource(MR.strings.paused)
-                            } else {
-                                "${stringResource(MR.strings.paused)} • ${
-                                    pluralStringResource(
-                                        MR.plurals.download_queue_summary,
-                                        count = pending,
-                                        pending,
-                                    )
-                                }"
+                    MihoriCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                        Column {
+                            if (!showNavUpdates) {
+                                MoreRow(
+                                    title = stringResource(MR.strings.label_recent_updates),
+                                    icon = { Icon(Icons.Outlined.NewReleases, null) },
+                                    onClick = onClickUpdates,
+                                )
+                            }
+                            if (!showNavUpdates && !showNavHistory) {
+                                HorizontalDivider(modifier = Modifier.padding(start = 56.dp))
+                            }
+                            if (!showNavHistory) {
+                                MoreRow(
+                                    title = stringResource(MR.strings.label_recent_manga),
+                                    icon = { Icon(Icons.Outlined.History, null) },
+                                    onClick = onClickHistory,
+                                )
                             }
                         }
-                        is DownloadQueueState.Downloading -> {
-                            val pending = downloadQueueState.pending
-                            pluralStringResource(MR.plurals.download_queue_summary, count = pending, pending)
-                        }
-                    },
-                    icon = Icons.Outlined.GetApp,
-                    onPreferenceClick = onClickDownloadQueue,
-                )
-            }
-            item {
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.categories),
-                    icon = Icons.AutoMirrored.Outlined.Label,
-                    onPreferenceClick = onClickCategories,
-                )
-            }
-            item {
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.label_stats),
-                    icon = Icons.Outlined.QueryStats,
-                    onPreferenceClick = onClickStats,
-                )
-            }
-            // KMK -->
-            item {
-                TextPreferenceWidget(
-                    title = stringResource(KMR.strings.option_label_library_update_errors),
-                    icon = Icons.Outlined.NewReleases,
-                    onPreferenceClick = onClickLibraryUpdateErrors,
-                )
-            }
-            // KMK <--
-            item {
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.label_data_storage),
-                    icon = Icons.Outlined.Storage,
-                    onPreferenceClick = onClickDataAndStorage,
-                )
-            }
-            // SY -->
-            // KMK -->
-            if (exhPreferences.isHentaiEnabled.get() || delegateSourcePreferences.delegateSources.get()) {
-                // KMK <--
-                item {
-                    TextPreferenceWidget(
-                        title = stringResource(SYMR.strings.eh_batch_add),
-                        icon = Icons.AutoMirrored.Outlined.PlaylistAdd,
-                        onPreferenceClick = onClickBatchAdd,
-                    )
+                    }
                 }
             }
             // SY <--
 
-            item { HorizontalDivider() }
+            item {
+                MihoriSectionHeader(title = stringResource(KMR.strings.library_section))
+            }
+            item {
+                val downloadQueueState = downloadQueueStateProvider()
+                val pendingCount = when (downloadQueueState) {
+                    DownloadQueueState.Stopped -> 0
+                    is DownloadQueueState.Paused -> downloadQueueState.pending
+                    is DownloadQueueState.Downloading -> downloadQueueState.pending
+                }
+                MihoriCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                    Column {
+                        MoreRow(
+                            title = stringResource(MR.strings.label_download_queue),
+                            subtitle = when (downloadQueueState) {
+                                DownloadQueueState.Stopped -> null
+                                is DownloadQueueState.Paused -> {
+                                    val pending = downloadQueueState.pending
+                                    if (pending == 0) {
+                                        stringResource(MR.strings.paused)
+                                    } else {
+                                        "${stringResource(MR.strings.paused)} • ${
+                                            pluralStringResource(
+                                                MR.plurals.download_queue_summary,
+                                                count = pending,
+                                                pending,
+                                            )
+                                        }"
+                                    }
+                                }
+                                is DownloadQueueState.Downloading -> {
+                                    pluralStringResource(
+                                        MR.plurals.download_queue_summary,
+                                        count = downloadQueueState.pending,
+                                        downloadQueueState.pending,
+                                    )
+                                }
+                            },
+                            badge = pendingCount.takeIf { it > 0 },
+                            icon = { Icon(Icons.Outlined.GetApp, null) },
+                            onClick = onClickDownloadQueue,
+                        )
+                        HorizontalDivider(modifier = Modifier.padding(start = 56.dp))
+                        MoreRow(
+                            title = stringResource(MR.strings.categories),
+                            icon = { Icon(Icons.AutoMirrored.Outlined.Label, null) },
+                            onClick = onClickCategories,
+                        )
+                        HorizontalDivider(modifier = Modifier.padding(start = 56.dp))
+                        MoreRow(
+                            title = stringResource(MR.strings.label_stats),
+                            icon = { Icon(Icons.Outlined.QueryStats, null) },
+                            onClick = onClickStats,
+                        )
+                        HorizontalDivider(modifier = Modifier.padding(start = 56.dp))
+                        MoreRow(
+                            title = stringResource(KMR.strings.option_label_library_update_errors),
+                            badge = libraryUpdateErrorCount.takeIf { it > 0 },
+                            icon = { Icon(Icons.Outlined.NewReleases, null) },
+                            onClick = onClickLibraryUpdateErrors,
+                        )
+                    }
+                }
+            }
 
             item {
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.label_settings),
-                    icon = Icons.Outlined.Settings,
-                    onPreferenceClick = onClickSettings,
-                )
+                MihoriSectionHeader(title = stringResource(KMR.strings.data_section))
             }
             item {
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.pref_category_about),
-                    icon = Icons.Outlined.Info,
-                    onPreferenceClick = onClickAbout,
-                )
+                MihoriCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                    Column {
+                        MoreRow(
+                            title = stringResource(MR.strings.label_data_storage),
+                            icon = { Icon(Icons.Outlined.Storage, null) },
+                            onClick = onClickDataAndStorage,
+                        )
+                        // SY -->
+                        // KMK -->
+                        if (exhPreferences.isHentaiEnabled.get() || delegateSourcePreferences.delegateSources.get()) {
+                            // KMK <--
+                            HorizontalDivider(modifier = Modifier.padding(start = 56.dp))
+                            MoreRow(
+                                title = stringResource(SYMR.strings.eh_batch_add),
+                                icon = { Icon(Icons.AutoMirrored.Outlined.PlaylistAdd, null) },
+                                onClick = onClickBatchAdd,
+                            )
+                        }
+                        // SY <--
+                    }
+                }
+            }
+
+            item {
+                MihoriSectionHeader(title = stringResource(KMR.strings.app_section))
             }
             item {
-                TextPreferenceWidget(
-                    title = stringResource(MR.strings.label_help),
-                    icon = Icons.AutoMirrored.Outlined.HelpOutline,
-                    onPreferenceClick = { uriHandler.openUri(Constants.URL_HELP) },
-                )
+                MihoriCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                    Column {
+                        MoreRow(
+                            title = stringResource(MR.strings.label_settings),
+                            icon = { Icon(Icons.Outlined.Settings, null) },
+                            onClick = onClickSettings,
+                        )
+                        HorizontalDivider(modifier = Modifier.padding(start = 56.dp))
+                        MoreRow(
+                            title = stringResource(MR.strings.pref_category_about),
+                            icon = { Icon(Icons.Outlined.Info, null) },
+                            onClick = onClickAbout,
+                        )
+                        HorizontalDivider(modifier = Modifier.padding(start = 56.dp))
+                        MoreRow(
+                            title = stringResource(MR.strings.label_help),
+                            icon = { Icon(Icons.AutoMirrored.Outlined.HelpOutline, null) },
+                            onClick = { uriHandler.openUri(Constants.URL_HELP) },
+                        )
+                    }
+                }
             }
             // KMK -->
             item {
@@ -248,6 +299,86 @@ fun MoreScreen(
         }
     }
 }
+
+// KMK -->
+@Composable
+private fun ToggleTile(
+    title: String,
+    subtitle: String,
+    icon: @Composable () -> Unit,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    MihoriCard(modifier = modifier) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            icon()
+            Spacer(Modifier.size(12.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                Switch(checked = checked, onCheckedChange = onCheckedChange)
+            }
+        }
+    }
+}
+
+@Composable
+private fun MoreRow(
+    title: String,
+    icon: @Composable () -> Unit,
+    onClick: () -> Unit,
+    subtitle: String? = null,
+    badge: Int? = null,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(modifier = Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+            icon()
+        }
+        Spacer(Modifier.width(16.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            if (!subtitle.isNullOrBlank()) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        if (badge != null) {
+            MihoriBadge(count = badge, accent = true)
+            Spacer(Modifier.width(8.dp))
+        }
+        Icon(
+            imageVector = Icons.Filled.ChevronRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+// KMK <--
 
 // KMK -->
 @Composable
@@ -278,13 +409,7 @@ fun DailyQuote() {
 @Composable
 private fun DailyQuotePreview() {
     TachiyomiPreviewTheme {
-        Surface(
-            modifier = Modifier.fillMaxWidth(),
-            color = MaterialTheme.colorScheme.surface,
-            shadowElevation = 0.dp,
-        ) {
-            DailyQuote()
-        }
+        DailyQuote()
     }
 }
 // KMK <--
