@@ -30,6 +30,10 @@ Before `git push`, confirm the current branch is not `master` or `main` (`git br
 
 To open a pull request and handle its reviews and CI, use the `pull-request` skill (`.claude/skills/pull-request/SKILL.md`). It asks whether to open one PR for the whole branch or one PR per commit, shipping a chain of commits one PR at a time.
 
+### Release changelogs
+
+Every bullet under `What's Changed` in every release must end with `(@thehardysaint)`. Check generated and manually edited release notes before publishing; add the attribution anywhere it is missing.
+
 ### Fork markers
 
 Every Mihori addition or modification to existing code **must** be wrapped:

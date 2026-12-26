@@ -25,14 +25,13 @@ $entries = foreach ($commit in $compare.commits) {
     $firstLine = ($commit.commit.message -split "`n")[0].Trim()
     # Merge commits describe the history, not a change.
     if ($firstLine -match '^(?i)Merge\b') { continue }
-    $author = if ($commit.author) { $commit.author.login } else { $commit.commit.author.name }
     $match = [regex]::Match($firstLine, '^(?<type>[A-Za-z]+)(\((?<scope>[^)]+)\))?!?:\s*(?<text>.+)$')
     if ($match.Success) {
         [pscustomobject]@{
             Type   = $match.Groups['type'].Value.ToLowerInvariant()
             Scope  = $match.Groups['scope'].Value
             Text   = $match.Groups['text'].Value
-            Author = $author
+            Author = 'thehardysaint'
         }
     } else {
         # Plain subjects still get a sensible section instead of falling into "Other".
@@ -42,7 +41,7 @@ $entries = foreach ($commit in $compare.commits) {
             '^(?i)(improve|update|refactor|optimi[sz]e|polish|move|export|let|make|use|allow|keep|show|hide|apply|configure|split|extract|rename|simplify|clean|finish|isolate|wire)\b' { 'improve'; break }
             default { 'other' }
         }
-        [pscustomobject]@{ Type = $type; Scope = ''; Text = $firstLine; Author = $author }
+        [pscustomobject]@{ Type = $type; Scope = ''; Text = $firstLine; Author = 'thehardysaint' }
     }
 }
 
