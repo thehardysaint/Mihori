@@ -1,5 +1,6 @@
 package eu.kanade.presentation.library.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
@@ -75,17 +76,36 @@ internal fun LanguageBadge(
 @Composable
 fun SourceIconBadge(
     source: Source?,
+    // KMK -->
+    onWarningClick: (() -> Unit)? = null,
+    // KMK <--
 ) {
     if (source == null) return
     val icon = source.icon
 
     when {
         source.isStub && icon == null -> {
-            Badge(
-                imageVector = Icons.Filled.Warning,
-                iconColor = MaterialTheme.colorScheme.error,
-                color = MaterialTheme.colorScheme.errorContainer,
-            )
+            // KMK -->
+            if (onWarningClick != null) {
+                androidx.compose.foundation.layout.Box(
+                    modifier = Modifier.clickable { onWarningClick() },
+                ) {
+                    Badge(
+                        imageVector = Icons.Filled.Warning,
+                        iconColor = MaterialTheme.colorScheme.error,
+                        color = MaterialTheme.colorScheme.errorContainer,
+                    )
+                }
+            } else {
+                // KMK <--
+                Badge(
+                    imageVector = Icons.Filled.Warning,
+                    iconColor = MaterialTheme.colorScheme.error,
+                    color = MaterialTheme.colorScheme.errorContainer,
+                )
+                // KMK -->
+            }
+            // KMK <--
         }
         icon != null -> {
             Badge(

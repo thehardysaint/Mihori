@@ -74,10 +74,12 @@ fun LibrarySettingsDialog(
     // SY <--
     // KMK -->
     categories: List<Category>,
+    initialPage: Int = 0,
     // KMK <--
 ) {
     TabbedDialog(
         onDismissRequest = onDismissRequest,
+        pagerState = androidx.compose.foundation.pager.rememberPagerState(initialPage) { 4 },
         tabTitles = persistentListOf(
             stringResource(MR.strings.action_filter),
             stringResource(MR.strings.action_sort),
@@ -393,6 +395,12 @@ private fun ColumnScope.DisplayPage(
     )
 
     HeadingItem(MR.strings.tabs_header)
+    // KMK -->
+    CheckboxItem(
+        label = stringResource(KMR.strings.action_display_title_on_cover),
+        pref = screenModel.libraryPreferences.showTitleOnCover,
+    )
+    // KMK <--
     CheckboxItem(
         label = stringResource(MR.strings.action_display_show_tabs),
         pref = screenModel.libraryPreferences.categoryTabs,

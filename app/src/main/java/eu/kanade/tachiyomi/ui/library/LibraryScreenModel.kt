@@ -62,6 +62,7 @@ import exh.util.nullIfBlank
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.PersistentList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet
@@ -164,6 +165,7 @@ class LibraryScreenModel(
     // SY <--
     // KMK -->
     private val smartSearchMerge: SmartSearchMerge = Injekt.get(),
+    private val historyRepository: tachiyomi.domain.history.repository.HistoryRepository = Injekt.get(),
     // KMK <--
 ) : StateScreenModel<LibraryScreenModel.State>(State()) {
 
@@ -361,6 +363,41 @@ class LibraryScreenModel(
                 }
             }
             .launchIn(screenModelScope)
+
+        // KMK -->
+        getLibraryItemPreferencesFlow()
+            .onEach { prefs ->
+                mutableState.update { state ->
+                    state.copy(
+                        filterDownloaded = prefs.filterDownloaded,
+                        filterUnread = prefs.filterUnread,
+                        filterStarted = prefs.filterStarted,
+                        filterCompleted = prefs.filterCompleted,
+                        downloadedOnly = prefs.globalFilterDownloaded,
+                        showTitleOnCover = prefs.showTitleOnCover,
+                    )
+                }
+            }
+            .launchIn(screenModelScope)
+
+        screenModelScope.launchIO {
+            historyRepository.getHistory(
+                query = "",
+                unfinishedManga = false,
+                unfinishedChapter = false,
+                nonLibraryEntries = false,
+            ).collectLatest { histories ->
+                mutableState.update { state ->
+                    state.copy(
+                        continueReading = histories
+                            .filter { it.unreadCount > 0 }
+                            .take(10)
+                            .toImmutableList(),
+                    )
+                }
+            }
+        }
+        // KMK <--
 
         // SY -->
         combine(
@@ -752,6 +789,7 @@ class LibraryScreenModel(
             libraryPreferences.sourceBadge.changes(),
             libraryPreferences.useLangIcon.changes(),
             libraryPreferences.filterCategories.changes(),
+            libraryPreferences.showTitleOnCover.changes(),
             // KMK <--
         ) {
             ItemPreferences(
@@ -774,6 +812,7 @@ class LibraryScreenModel(
                 sourceBadge = it[13] as Boolean,
                 useLangIcon = it[14] as Boolean,
                 filterCategories = it[15] as Boolean,
+                showTitleOnCover = it[16] as Boolean,
             )
         }
     }
@@ -1212,9 +1251,23 @@ class LibraryScreenModel(
         return state.getItemsForCategoryId(state.activeCategory?.id).randomOrNull()
     }
 
-    fun showSettingsDialog() {
-        mutableState.update { it.copy(dialog = Dialog.SettingsSheet) }
+    fun showSettingsDialog(initialPage: Int = 0) {
+        mutableState.update { it.copy(dialog = Dialog.SettingsSheet(initialPage)) }
     }
+
+    // KMK -->
+    enum class QuickFilter { DOWNLOADED, UNREAD, STARTED, COMPLETED }
+
+    fun toggleQuickFilter(filter: QuickFilter) {
+        fun TriState.toggled() = if (this == TriState.ENABLED_IS) TriState.DISABLED else TriState.ENABLED_IS
+        when (filter) {
+            QuickFilter.DOWNLOADED -> libraryPreferences.filterDownloaded.set(libraryPreferences.filterDownloaded.get().toggled())
+            QuickFilter.UNREAD -> libraryPreferences.filterUnread.set(libraryPreferences.filterUnread.get().toggled())
+            QuickFilter.STARTED -> libraryPreferences.filterStarted.set(libraryPreferences.filterStarted.get().toggled())
+            QuickFilter.COMPLETED -> libraryPreferences.filterCompleted.set(libraryPreferences.filterCompleted.get().toggled())
+        }
+    }
+    // KMK <--
 
     // SY -->
     fun showRecommendationSearchDialog() {
@@ -1528,7 +1581,9 @@ class LibraryScreenModel(
     }
 
     sealed interface Dialog {
-        data object SettingsSheet : Dialog
+        // KMK -->
+        data class SettingsSheet(val initialPage: Int = 0) : Dialog
+        // KMK <--
         data class ChangeCategory(
             val manga: List<Manga>,
             val initialSelection: ImmutableList<CheckboxState<Category>>,
@@ -1726,6 +1781,7 @@ class LibraryScreenModel(
         // SY <--
         // KMK -->
         val filterCategories: Boolean,
+        val showTitleOnCover: Boolean,
         // KMK <--
     )
 
@@ -1766,6 +1822,13 @@ class LibraryScreenModel(
         val filterCategory: Boolean = false,
         val includedCategories: ImmutableSet<Long> = persistentSetOf(),
         val excludedCategories: ImmutableSet<Long> = persistentSetOf(),
+        val continueReading: ImmutableList<tachiyomi.domain.history.model.HistoryWithRelations> = persistentListOf(),
+        val filterDownloaded: TriState = TriState.DISABLED,
+        val filterUnread: TriState = TriState.DISABLED,
+        val filterStarted: TriState = TriState.DISABLED,
+        val filterCompleted: TriState = TriState.DISABLED,
+        val downloadedOnly: Boolean = false,
+        val showTitleOnCover: Boolean = true,
         // KMK <--
     ) {
         /**

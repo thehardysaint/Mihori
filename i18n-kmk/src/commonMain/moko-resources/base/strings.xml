@@ -392,4 +392,14 @@
     <string name="diagnostics_category_extension">Extension</string>
     <string name="diagnostics_category_reading">Reading</string>
     <string name="diagnostics_category_other">Other</string>
+    <string name="action_display_title_on_cover">Show title over cover</string>
+    <string name="continue_reading">Continue reading</string>
+    <string name="chapter_read_percent">Chapter %1$s · %2$d%% read</string>
+    <string name="sort_by_current">Sort: %s</string>
+    <string name="library_section">Library</string>
+    <string name="data_section">Data</string>
+    <string name="app_section">App</string>
+    <string name="profile_empty_slot">Profile</string>
+    <string name="ext_updates_banner">%1$s extension updates available</string>
+    <string name="source_not_installed_hint">This source extension isn\'t installed. Install it from Browse to open this entry.</string>
 </resources>

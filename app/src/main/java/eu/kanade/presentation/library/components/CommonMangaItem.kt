@@ -87,6 +87,8 @@ fun MangaCompactGridItem(
     coverBadgeEnd: @Composable (RowScope.() -> Unit)? = null,
     // KMK -->
     libraryColored: Boolean = true,
+    titleOnCover: Boolean = true,
+    readProgress: Float? = null,
     // KMK <--
 ) {
     // KMK -->
@@ -98,53 +100,79 @@ fun MangaCompactGridItem(
         onClick = onClick,
         onLongClick = onLongClick,
     ) {
-        MangaGridCover(
-            cover = {
-                // KMK -->
-                if (DebugToggles.HIDE_COVER_IMAGE_ONLY_SHOW_COLOR.enabled) {
-                    MangaCoverHide.Book(
-                        modifier = Modifier
-                            .fillMaxWidth(),
-                        bgColor = bgColor ?: MaterialTheme.colorScheme.surface.takeIf { isSelected },
-                        tint = onBgColor,
-                    )
-                } else {
-                    // KMK <--
-                    MangaCover.Book(
-                        modifier = Modifier
-                            // KMK -->
-                            // .alpha(if (isSelected) GridSelectedCoverAlpha else coverAlpha)
-                            // KMK <--
-                            .fillMaxWidth(),
-                        data = coverData,
-                        // KMK -->
-                        alpha = if (isSelected) GRID_SELECTED_COVER_ALPHA else coverAlpha,
-                        bgColor = bgColor ?: MaterialTheme.colorScheme.surface.takeIf { isSelected },
-                        tint = onBgColor,
+        // KMK -->
+        Column {
+            // KMK <--
+            MangaGridCover(
+                cover = {
+                    // KMK -->
+                    if (DebugToggles.HIDE_COVER_IMAGE_ONLY_SHOW_COLOR.enabled) {
+                        MangaCoverHide.Book(
+                            modifier = Modifier
+                                .fillMaxWidth(),
+                            bgColor = bgColor ?: MaterialTheme.colorScheme.surface.takeIf { isSelected },
+                            tint = onBgColor,
+                        )
+                    } else {
                         // KMK <--
-                    )
-                }
-            },
-            badgesStart = coverBadgeStart,
-            badgesEnd = coverBadgeEnd,
-            content = {
-                if (title != null) {
-                    CoverTextOverlay(
-                        title = title,
-                        onClickContinueReading = onClickContinueReading,
-                    )
-                } else if (onClickContinueReading != null) {
-                    ContinueReadingButton(
-                        size = ContinueReadingButtonSizeLarge,
-                        iconSize = ContinueReadingButtonIconSizeLarge,
-                        onClick = onClickContinueReading,
-                        modifier = Modifier
-                            .padding(ContinueReadingButtonGridPadding)
-                            .align(Alignment.BottomEnd),
-                    )
-                }
-            },
-        )
+                        MangaCover.Book(
+                            modifier = Modifier
+                                // KMK -->
+                                // .alpha(if (isSelected) GridSelectedCoverAlpha else coverAlpha)
+                                // KMK <--
+                                .fillMaxWidth(),
+                            data = coverData,
+                            // KMK -->
+                            alpha = if (isSelected) GRID_SELECTED_COVER_ALPHA else coverAlpha,
+                            bgColor = bgColor ?: MaterialTheme.colorScheme.surface.takeIf { isSelected },
+                            tint = onBgColor,
+                            shape = RoundedCornerShape(14.dp),
+                            // KMK <--
+                        )
+                    }
+                },
+                badgesStart = coverBadgeStart,
+                badgesEnd = coverBadgeEnd,
+                content = {
+                    if (title != null && titleOnCover) {
+                        CoverTextOverlay(
+                            title = title,
+                            onClickContinueReading = onClickContinueReading,
+                        )
+                    } else if (onClickContinueReading != null) {
+                        ContinueReadingButton(
+                            size = ContinueReadingButtonSizeLarge,
+                            iconSize = ContinueReadingButtonIconSizeLarge,
+                            onClick = onClickContinueReading,
+                            modifier = Modifier
+                                .padding(ContinueReadingButtonGridPadding)
+                                .align(Alignment.BottomEnd),
+                        )
+                    }
+                    // KMK -->
+                    if (readProgress != null && readProgress > 0f) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.BottomStart)
+                                .fillMaxWidth(readProgress.coerceIn(0f, 1f))
+                                .height(3.dp)
+                                .background(MaterialTheme.colorScheme.primary),
+                        )
+                    }
+                    // KMK <--
+                },
+            )
+            // KMK -->
+            if (title != null && !titleOnCover) {
+                GridItemTitle(
+                    modifier = Modifier.padding(4.dp),
+                    title = title,
+                    style = MaterialTheme.typography.titleSmall,
+                    minLines = 1,
+                )
+            }
+        }
+        // KMK <--
     }
 }
 
@@ -221,6 +249,7 @@ fun MangaComfortableGridItem(
     coverRatio: MutableFloatState = remember { mutableFloatStateOf(1f) },
     usePanoramaCover: Boolean,
     fitToPanoramaCover: Boolean = false,
+    readProgress: Float? = null,
     // KMK <--
 ) {
     // KMK -->
@@ -285,6 +314,7 @@ fun MangaComfortableGridItem(
                                 } else {
                                     ContentScale.Crop
                                 },
+                                shape = RoundedCornerShape(14.dp),
                                 // KMK <--
                             )
                         }
@@ -310,6 +340,17 @@ fun MangaComfortableGridItem(
                                 .align(Alignment.BottomEnd),
                         )
                     }
+                    // KMK -->
+                    if (readProgress != null && readProgress > 0f) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.BottomStart)
+                                .fillMaxWidth(readProgress.coerceIn(0f, 1f))
+                                .height(3.dp)
+                                .background(MaterialTheme.colorScheme.primary),
+                        )
+                    }
+                    // KMK <--
                 },
             )
             GridItemTitle(

@@ -29,6 +29,7 @@ import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import cafe.adriel.voyager.navigator.tab.LocalTabNavigator
 import cafe.adriel.voyager.navigator.tab.TabOptions
+import eu.kanade.core.preference.asState
 import eu.kanade.presentation.category.components.ChangeCategoryDialog
 import eu.kanade.presentation.library.DeleteLibraryMangaDialog
 import eu.kanade.presentation.library.LibrarySettingsDialog
@@ -73,6 +74,7 @@ import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.domain.category.model.Category
 import tachiyomi.domain.library.model.LibraryGroup
 import tachiyomi.domain.library.model.LibraryManga
+import tachiyomi.domain.library.model.sort
 import tachiyomi.domain.manga.model.Manga
 import tachiyomi.i18n.MR
 import tachiyomi.i18n.kmk.KMR
@@ -343,6 +345,43 @@ data object LibraryTab : Tab {
                         getDisplayMode = { screenModel.getDisplayMode() },
                         getColumnsForOrientation = { screenModel.getColumnsForOrientation(it) },
                         getItemsForCategory = { state.getItemsForCategory(it) },
+                        // KMK -->
+                        continueReading = state.continueReading,
+                        filterDownloaded = state.filterDownloaded,
+                        filterUnread = state.filterUnread,
+                        filterStarted = state.filterStarted,
+                        filterCompleted = state.filterCompleted,
+                        downloadedOnly = state.downloadedOnly,
+                        onQuickFilterClick = screenModel::toggleQuickFilter,
+                        sortLabel = run {
+                            val prefs =
+                                remember { Injekt.get<tachiyomi.domain.library.service.LibraryPreferences>() }
+                            val globalSort by prefs.sortingMode.asState(scope)
+                            val sort = if (state.groupType == tachiyomi.domain.library.model.LibraryGroup.BY_DEFAULT) {
+                                state.activeCategory?.sort ?: globalSort
+                            } else {
+                                globalSort
+                            }
+                            val sortName = stringResource(
+                                when (sort.type) {
+                                    tachiyomi.domain.library.model.LibrarySort.Type.Alphabetical -> MR.strings.action_sort_alpha
+                                    tachiyomi.domain.library.model.LibrarySort.Type.TotalChapters -> MR.strings.action_sort_total
+                                    tachiyomi.domain.library.model.LibrarySort.Type.LastRead -> MR.strings.action_sort_last_read
+                                    tachiyomi.domain.library.model.LibrarySort.Type.LastUpdate -> MR.strings.action_sort_last_manga_update
+                                    tachiyomi.domain.library.model.LibrarySort.Type.UnreadCount -> MR.strings.action_sort_unread_count
+                                    tachiyomi.domain.library.model.LibrarySort.Type.LatestChapter -> MR.strings.action_sort_latest_chapter
+                                    tachiyomi.domain.library.model.LibrarySort.Type.ChapterFetchDate -> MR.strings.action_sort_chapter_fetch_date
+                                    tachiyomi.domain.library.model.LibrarySort.Type.DateAdded -> MR.strings.action_sort_date_added
+                                    tachiyomi.domain.library.model.LibrarySort.Type.TrackerMean -> MR.strings.action_sort_tracker_score
+                                    tachiyomi.domain.library.model.LibrarySort.Type.Random -> MR.strings.action_sort_random
+                                    tachiyomi.domain.library.model.LibrarySort.Type.TagList -> SYMR.strings.tag_sorting
+                                },
+                            )
+                            stringResource(KMR.strings.sort_by_current, sortName)
+                        },
+                        onSortClick = { screenModel.showSettingsDialog(initialPage = 1) },
+                        titleOnCover = state.showTitleOnCover,
+                        // KMK <--
                     )
                 }
             }
@@ -355,6 +394,9 @@ data object LibraryTab : Tab {
                     onDismissRequest = onDismissRequest,
                     screenModel = settingsScreenModel,
                     category = state.activeCategory,
+                    // KMK -->
+                    initialPage = dialog.initialPage,
+                    // KMK <--
                     // SY -->
                     hasCategories = state.libraryData.categories.fastAny { !it.isSystemCategory },
                     // SY <--

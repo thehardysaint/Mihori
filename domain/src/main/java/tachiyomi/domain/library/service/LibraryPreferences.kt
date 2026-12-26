@@ -177,6 +177,11 @@ class LibraryPreferences(
 
     val categoryTabs: Preference<Boolean> = preferenceStore.getBoolean("display_category_tabs", true)
 
+    // KMK -->
+    /** Show library titles on a dark band over the cover (compact grid) instead of below it. */
+    val showTitleOnCover: Preference<Boolean> = preferenceStore.getBoolean("display_title_on_cover", true)
+    // KMK <--
+
     val categoryNumberOfItems: Preference<Boolean> = preferenceStore.getBoolean("display_number_of_items", false)
 
     val categorizedDisplaySettings: Preference<Boolean> = preferenceStore.getBoolean("categorized_display", false)
