@@ -25,7 +25,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -69,36 +68,13 @@ class BackgroundSettingsScreen : Screen() {
         // Preferences aren't Compose state: bumping this key re-reads them for the live preview.
         var refresh by remember { mutableIntStateOf(0) }
 
-        // KMK -->
-        // Type/scope must be snapshot state: reading the preference during LazyColumn item
-        // composition is cached, so switching type never revealed the conditional items
-        // (e.g. the image picker button) when returning to this screen.
-        var bgType by remember { mutableStateOf(preferences.type.get()) }
-        var bgScope by remember { mutableStateOf(preferences.scope.get()) }
-        // KMK <--
-
         val pickImage = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
             if (uri != null) {
                 scope.launch {
                     when (val result = storage.import(uri, animated = preferences.type.get() == BackgroundType.GIF)) {
                         is BackgroundStorage.Result.Success -> {
-                            // KMK -->
-                            // Every import writes the same target filename, so deleting the
-                            // previous path here would delete the file that was just imported.
-                            val previousPath = preferences.imagePath.get()
-                            if (previousPath != result.file.absolutePath) {
-                                storage.delete(previousPath)
-                            }
+                            storage.delete(preferences.imagePath.get())
                             preferences.imagePath.set(result.file.absolutePath)
-                            preferences.type.set(
-                                if (result.file.extension == "gif") {
-                                    BackgroundType.GIF
-                                } else {
-                                    BackgroundType.IMAGE
-                                },
-                            )
-                            bgType = preferences.type.get()
-                            // KMK <--
                             refresh++
                         }
                         is BackgroundStorage.Result.Failure -> {
@@ -162,10 +138,9 @@ class BackgroundSettingsScreen : Screen() {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         BackgroundType.entries.forEach { type ->
                             FilterChip(
-                                selected = bgType == type,
+                                selected = preferences.type.get() == type,
                                 onClick = {
                                     preferences.type.set(type)
-                                    bgType = type
                                     refresh++
                                 },
                                 label = {
@@ -186,7 +161,7 @@ class BackgroundSettingsScreen : Screen() {
                     }
                 }
 
-                if (bgType == BackgroundType.COLOR) {
+                if (preferences.type.get() == BackgroundType.COLOR) {
                     item {
                         SectionTitle(KMR.strings.background_color)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -204,7 +179,7 @@ class BackgroundSettingsScreen : Screen() {
                     }
                 }
 
-                if (bgType == BackgroundType.GRADIENT) {
+                if (preferences.type.get() == BackgroundType.GRADIENT) {
                     item {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             BackgroundColors.forEach { (value, label) ->
@@ -235,12 +210,12 @@ class BackgroundSettingsScreen : Screen() {
                     }
                 }
 
-                if (bgType == BackgroundType.IMAGE || bgType == BackgroundType.GIF) {
+                if (preferences.type.get() == BackgroundType.IMAGE || preferences.type.get() == BackgroundType.GIF) {
                     item {
                         Button(onClick = { pickImage.launch("image/*") }, modifier = Modifier.fillMaxWidth()) {
                             Text(
                                 stringResource(
-                                    if (bgType == BackgroundType.GIF) {
+                                    if (preferences.type.get() == BackgroundType.GIF) {
                                         KMR.strings.background_pick_gif
                                     } else {
                                         KMR.strings.background_pick_image
@@ -333,7 +308,7 @@ class BackgroundSettingsScreen : Screen() {
                         refresh++
                     }
                 }
-                if (bgType == BackgroundType.GIF) {
+                if (preferences.type.get() == BackgroundType.GIF) {
                     item {
                         SettingSlider(
                             KMR.strings.background_gif_speed,
@@ -378,8 +353,6 @@ class BackgroundSettingsScreen : Screen() {
                                         onClick = {
                                             BackgroundPreset.decode(slot.get())?.let {
                                                 preferences.restore(it)
-                                                bgType = preferences.type.get()
-                                                bgScope = preferences.scope.get()
                                                 refresh++
                                             }
                                         },
@@ -406,11 +379,8 @@ class BackgroundSettingsScreen : Screen() {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         BackgroundScope.entries.forEach { scopeOption ->
                             FilterChip(
-                                selected = bgScope == scopeOption,
-                                onClick = {
-                                    preferences.scope.set(scopeOption)
-                                    bgScope = scopeOption
-                                },
+                                selected = preferences.scope.get() == scopeOption,
+                                onClick = { preferences.scope.set(scopeOption) },
                                 label = {
                                     Text(
                                         stringResource(
@@ -444,8 +414,6 @@ class BackgroundSettingsScreen : Screen() {
                         onClick = {
                             storage.delete(preferences.imagePath.get())
                             preferences.reset()
-                            bgType = BackgroundType.NONE
-                            bgScope = BackgroundScope.ALL
                             refresh++
                         },
                         modifier = Modifier.fillMaxWidth(),

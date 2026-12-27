@@ -43,7 +43,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,7 +71,6 @@ import eu.kanade.presentation.components.relativeDateText
 import eu.kanade.presentation.manga.components.ChapterDownloadAction
 import eu.kanade.presentation.manga.components.ChapterHeader
 import eu.kanade.presentation.manga.components.ExpandableMangaDescription
-import eu.kanade.presentation.manga.components.JumpToChapterDialog
 import eu.kanade.presentation.manga.components.MangaActionRow
 import eu.kanade.presentation.manga.components.MangaBottomActionMenu
 import eu.kanade.presentation.manga.components.MangaChapterListItem
@@ -80,21 +78,11 @@ import eu.kanade.presentation.manga.components.MangaInfoBox
 import eu.kanade.presentation.manga.components.MangaInfoButtons
 import eu.kanade.presentation.manga.components.MangaToolbar
 import eu.kanade.presentation.manga.components.MissingChapterCountListItem
-import eu.kanade.presentation.manga.components.ModernChapterHeader
-import eu.kanade.presentation.manga.components.ModernMangaActionRow
-import eu.kanade.presentation.manga.components.ModernMangaInfoHeader
-import eu.kanade.presentation.manga.components.ModernReadingProgressCard
-import eu.kanade.presentation.manga.components.ModernStatCardsRow
 import eu.kanade.presentation.manga.components.OutlinedButtonWithArrow
 import eu.kanade.presentation.manga.components.PagePreviewItems
 import eu.kanade.presentation.manga.components.PagePreviews
 import eu.kanade.presentation.manga.components.RelatedMangasRow
 import eu.kanade.presentation.manga.components.SearchMetadataChips
-import eu.kanade.presentation.manga.components.buildGroupedChapterRows
-import eu.kanade.presentation.manga.components.buildModernStatCards
-import eu.kanade.presentation.manga.components.groupedChapterItems
-import eu.kanade.presentation.manga.components.ratingOf
-import eu.kanade.presentation.manga.components.scrollToGroupedChapter
 import eu.kanade.presentation.util.formatChapterNumber
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.source.Source
@@ -122,7 +110,6 @@ import exh.ui.metadata.adapters.LanraragiDescription
 import exh.ui.metadata.adapters.MangaDexDescription
 import exh.ui.metadata.adapters.NHentaiDescription
 import exh.ui.metadata.adapters.PururinDescription
-import kotlinx.coroutines.launch
 import tachiyomi.domain.chapter.model.Chapter
 import tachiyomi.domain.chapter.service.missingChaptersCount
 import tachiyomi.domain.library.service.LibraryPreferences
@@ -462,34 +449,6 @@ private fun MangaScreenSmallImpl(
     val readButtonPosition = uiPreferences.readButtonPosition
     // KMK <--
 
-    // KMK -->
-    val detailsStyle by uiPreferences.detailsPageStyle.collectAsState()
-    val isModernDetails = detailsStyle == eu.kanade.domain.ui.model.DetailsPageStyle.MODERN
-    val groupedRows = remember(listItem) { buildGroupedChapterRows(listItem) }
-    val priorityByMangaId = remember(state.mergedData) {
-        state.mergedData?.references.orEmpty().mapNotNull { ref ->
-            ref.mangaId?.let { it to ref.chapterPriority }
-        }.toMap()
-    }
-    val preferredSourceLabel = remember(state.mergedData) {
-        state.mergedData?.references?.minByOrNull { it.chapterPriority }?.let { ref ->
-            state.mergedData.sources.find { it.id == ref.mangaSourceId }?.name
-        }
-    }
-    val expandedGroupKeys = remember { androidx.compose.runtime.mutableStateListOf<String>() }
-    var showJumpDialog by remember { mutableStateOf(false) }
-    val jumpScope = rememberCoroutineScope()
-    val parallaxProvider = remember {
-        {
-            if (chapterListState.firstVisibleItemIndex == 0) {
-                chapterListState.firstVisibleItemScrollOffset * 0.3f
-            } else {
-                60f
-            }
-        }
-    }
-    // KMK <--
-
     BackHandler(enabled = isAnySelected) {
         onAllChapterSelected(false)
     }
@@ -654,132 +613,50 @@ private fun MangaScreenSmallImpl(
                         key = MangaScreenItem.INFO_BOX,
                         contentType = MangaScreenItem.INFO_BOX,
                     ) {
-                        // KMK -->
-                        if (isModernDetails) {
-                            ModernMangaInfoHeader(
-                                appBarPadding = topPadding,
-                                manga = state.manga,
-                                sourceName = remember { state.source.getNameForMangaInfo(state.mergedData?.sources) },
-                                isStubSource = remember { state.source is StubSource },
-                                isSourceIncognito = remember { state.source.isIncognitoModeEnabled() },
-                                meta = state.meta,
-                                onCoverClick = onCoverClicked,
-                                doSearch = onSearch,
-                                librarySearch = librarySearch,
-                                onSourceClick = onSourceClick,
-                                onCoverLoaded = onCoverLoaded,
-                                coverRatio = coverRatio,
-                                parallaxOffset = parallaxProvider,
-                            )
-                        } else {
-                            // KMK <--
-                            MangaInfoBox(
-                                isTabletUi = false,
-                                appBarPadding = topPadding,
-                                manga = state.manga,
-                                sourceName = remember { state.source.getNameForMangaInfo(state.mergedData?.sources) },
-                                isStubSource = remember { state.source is StubSource },
-                                // KMK -->
-                                isSourceIncognito = remember { state.source.isIncognitoModeEnabled() },
-                                // KMK <--
-                                onCoverClick = onCoverClicked,
-                                doSearch = onSearch,
-                                // KMK -->
-                                librarySearch = librarySearch,
-                                onSourceClick = onSourceClick,
-                                onCoverLoaded = onCoverLoaded,
-                                coverRatio = coverRatio,
-                                // KMK <--
-                            )
+                        MangaInfoBox(
+                            isTabletUi = false,
+                            appBarPadding = topPadding,
+                            manga = state.manga,
+                            sourceName = remember { state.source.getNameForMangaInfo(state.mergedData?.sources) },
+                            isStubSource = remember { state.source is StubSource },
                             // KMK -->
-                        }
-                        // KMK <--
+                            isSourceIncognito = remember { state.source.isIncognitoModeEnabled() },
+                            // KMK <--
+                            onCoverClick = onCoverClicked,
+                            doSearch = onSearch,
+                            // KMK -->
+                            librarySearch = librarySearch,
+                            onSourceClick = onSourceClick,
+                            onCoverLoaded = onCoverLoaded,
+                            coverRatio = coverRatio,
+                            // KMK <--
+                        )
                     }
 
                     item(
                         key = MangaScreenItem.ACTION_ROW,
                         contentType = MangaScreenItem.ACTION_ROW,
                     ) {
-                        // KMK -->
-                        if (isModernDetails) {
-                            ModernMangaActionRow(
-                                favorite = state.manga.favorite,
-                                trackingCount = state.trackingCount,
-                                trackingProgressLabel = state.tracks.maxOfOrNull { it.lastChapterRead }
-                                    ?.takeIf { it > 0 }
-                                    ?.let { "Ch ${formatChapterNumber(it)}" },
-                                nextUpdate = nextUpdate,
-                                isUserIntervalMode = state.manga.fetchInterval < 0,
-                                status = state.manga.status,
-                                interval = state.manga.fetchInterval,
-                                onAddToLibraryClicked = onAddToLibraryClicked,
-                                onWebViewClicked = onWebViewClicked,
-                                onWebViewLongClicked = onWebViewLongClicked,
-                                onTrackingClicked = onTrackingClicked,
-                                onEditIntervalClicked = onEditIntervalClicked,
-                                onEditCategory = onEditCategoryClicked,
-                                onMergeClicked = onMergeClicked.takeUnless { state.showMergeInOverflow },
-                            )
-                        } else {
-                            // KMK <--
-                            MangaActionRow(
-                                favorite = state.manga.favorite,
-                                trackingCount = state.trackingCount,
-                                nextUpdate = nextUpdate,
-                                isUserIntervalMode = state.manga.fetchInterval < 0,
-                                onAddToLibraryClicked = onAddToLibraryClicked,
-                                onWebViewClicked = onWebViewClicked,
-                                onWebViewLongClicked = onWebViewLongClicked,
-                                onTrackingClicked = onTrackingClicked,
-                                onEditIntervalClicked = onEditIntervalClicked,
-                                onEditCategory = onEditCategoryClicked,
-                                // SY -->
-                                onMergeClicked = onMergeClicked.takeUnless { state.showMergeInOverflow },
-                                // SY <--
-                                // KMK -->
-                                status = state.manga.status,
-                                interval = state.manga.fetchInterval,
-                                // KMK <--
-                            )
+                        MangaActionRow(
+                            favorite = state.manga.favorite,
+                            trackingCount = state.trackingCount,
+                            nextUpdate = nextUpdate,
+                            isUserIntervalMode = state.manga.fetchInterval < 0,
+                            onAddToLibraryClicked = onAddToLibraryClicked,
+                            onWebViewClicked = onWebViewClicked,
+                            onWebViewLongClicked = onWebViewLongClicked,
+                            onTrackingClicked = onTrackingClicked,
+                            onEditIntervalClicked = onEditIntervalClicked,
+                            onEditCategory = onEditCategoryClicked,
+                            // SY -->
+                            onMergeClicked = onMergeClicked.takeUnless { state.showMergeInOverflow },
+                            // SY <--
                             // KMK -->
-                        }
-                        // KMK <--
+                            status = state.manga.status,
+                            interval = state.manga.fetchInterval,
+                            // KMK <--
+                        )
                     }
-
-                    // KMK -->
-                    if (isModernDetails) {
-                        item(
-                            key = "modern-stat-cards",
-                            contentType = "modern-stat-cards",
-                        ) {
-                            ModernStatCardsRow(
-                                cards = buildModernStatCards(
-                                    chaptersCount = chapters.size,
-                                    sourcesCount = state.mergedData?.sources?.size,
-                                    rating = ratingOf(state.meta),
-                                    trackingProgressLabel = state.tracks.maxOfOrNull { it.lastChapterRead }
-                                        ?.takeIf { it > 0 }
-                                        ?.let { "Ch ${formatChapterNumber(it)}" },
-                                    chaptersLabel = stringResource(MR.strings.chapters),
-                                    sourcesLabel = stringResource(MR.strings.label_sources),
-                                    ratingLabel = stringResource(KMR.strings.stat_rating),
-                                    trackingLabel = stringResource(MR.strings.manga_tracking_tab),
-                                ),
-                            )
-                        }
-                        item(
-                            key = "modern-reading-progress",
-                            contentType = "modern-reading-progress",
-                        ) {
-                            ModernReadingProgressCard(
-                                readCount = chapters.count { it.chapter.read },
-                                totalCount = chapters.size,
-                                currentChapterNumber = chapters.firstOrNull { !it.chapter.read }?.chapter?.chapterNumber,
-                                onContinueReading = onContinueReading,
-                            )
-                        }
-                    }
-                    // KMK <--
 
                     // SY -->
                     if (metadataDescription != null) {
@@ -815,9 +692,6 @@ private fun MangaScreenSmallImpl(
                                 SearchMetadataChips(state.meta, state.source.id, state.manga.genre)
                             },
                             // SY <--
-                            // KMK -->
-                            modern = isModernDetails,
-                            // KMK <--
                         )
                     }
 
@@ -901,95 +775,33 @@ private fun MangaScreenSmallImpl(
                         val missingChapterCount = remember(chapters) {
                             chapters.map { it.chapter.chapterNumber }.missingChaptersCount()
                         }
-                        // KMK -->
-                        if (isModernDetails) {
-                            ModernChapterHeader(
-                                chapterCount = chapters.size,
-                                missingChapterCount = missingChapterCount,
-                                enabled = !isAnySelected,
-                                preferredLabel = preferredSourceLabel,
-                                onPreferredClick = onMergedSettingsClicked.takeIf { state.manga.source == MERGED_SOURCE_ID },
-                                onJumpClick = { showJumpDialog = true },
-                                onClick = onFilterClicked,
-                            )
-                        } else {
-                            // KMK <--
-                            ChapterHeader(
-                                enabled = !isAnySelected,
-                                chapterCount = chapters.size,
-                                missingChapterCount = missingChapterCount,
-                                onClick = onFilterClicked,
-                            )
-                            // KMK -->
-                        }
-                        // KMK <--
+                        ChapterHeader(
+                            enabled = !isAnySelected,
+                            chapterCount = chapters.size,
+                            missingChapterCount = missingChapterCount,
+                            onClick = onFilterClicked,
+                        )
                     }
 
-                    // KMK -->
-                    if (isModernDetails) {
-                        groupedChapterItems(
-                            rows = groupedRows,
-                            expandedGroupKeys = expandedGroupKeys.toSet(),
-                            onToggleGroupExpanded = { key ->
-                                if (key in expandedGroupKeys) expandedGroupKeys.remove(key) else expandedGroupKeys.add(key)
-                            },
-                            priorityByMangaId = priorityByMangaId,
-                            sourceNameForMangaId = { mangaId ->
-                                state.mergedData?.manga?.get(mangaId)?.source?.let { sourceId ->
-                                    state.mergedData.sources.find { it.id == sourceId }?.name
-                                }
-                            },
-                            manga = state.manga,
-                            isAnyChapterSelected = chapters.fastAny { it.selected },
-                            chapterSwipeStartAction = chapterSwipeStartAction,
-                            chapterSwipeEndAction = chapterSwipeEndAction,
-                            alwaysShowReadingProgress = state.alwaysShowReadingProgress,
-                            onChapterClicked = onChapterClicked,
-                            onDownloadChapter = onDownloadChapter,
-                            onChapterSelected = onChapterSelected,
-                            onChapterSwipe = onChapterSwipe,
-                        )
-                    } else {
-                        // KMK <--
-                        sharedChapterItems(
-                            manga = state.manga,
-                            mergedData = state.mergedData,
-                            chapters = listItem,
-                            isAnyChapterSelected = chapters.fastAny { it.selected },
-                            chapterSwipeStartAction = chapterSwipeStartAction,
-                            chapterSwipeEndAction = chapterSwipeEndAction,
-                            // SY -->
-                            alwaysShowReadingProgress = state.alwaysShowReadingProgress,
-                            // SY <--
-                            onChapterClicked = onChapterClicked,
-                            onDownloadChapter = onDownloadChapter,
-                            onChapterSelected = onChapterSelected,
-                            onChapterSwipe = onChapterSwipe,
-                        )
-                        // KMK -->
-                    }
-                    // KMK <--
+                    sharedChapterItems(
+                        manga = state.manga,
+                        mergedData = state.mergedData,
+                        chapters = listItem,
+                        isAnyChapterSelected = chapters.fastAny { it.selected },
+                        chapterSwipeStartAction = chapterSwipeStartAction,
+                        chapterSwipeEndAction = chapterSwipeEndAction,
+                        // SY -->
+                        alwaysShowReadingProgress = state.alwaysShowReadingProgress,
+                        // SY <--
+                        onChapterClicked = onChapterClicked,
+                        onDownloadChapter = onDownloadChapter,
+                        onChapterSelected = onChapterSelected,
+                        onChapterSwipe = onChapterSwipe,
+                    )
                 }
             }
         }
     }
-
-    // KMK -->
-    if (showJumpDialog) {
-        JumpToChapterDialog(
-            onDismissRequest = { showJumpDialog = false },
-            onJump = { target ->
-                jumpScope.launch {
-                    chapterListState.scrollToGroupedChapter(
-                        rows = groupedRows,
-                        targetNumber = target,
-                        estimatedIndex = 10,
-                    )
-                }
-            },
-        )
-    }
-    // KMK <--
 }
 
 @Composable
@@ -1094,26 +906,6 @@ private fun MangaScreenLargeImpl(
     var offsetX by remember { mutableFloatStateOf(0f) }
     val fabPosition by uiPreferences.readButtonPosition.collectAsState()
     val readButtonPosition = uiPreferences.readButtonPosition
-    // KMK <--
-
-    // KMK -->
-    val detailsStyle by uiPreferences.detailsPageStyle.collectAsState()
-    val isModernDetails = detailsStyle == eu.kanade.domain.ui.model.DetailsPageStyle.MODERN
-    val groupedRows = remember(listItem) { buildGroupedChapterRows(listItem) }
-    val priorityByMangaId = remember(state.mergedData) {
-        state.mergedData?.references.orEmpty().mapNotNull { ref ->
-            ref.mangaId?.let { it to ref.chapterPriority }
-        }.toMap()
-    }
-    val preferredSourceLabel = remember(state.mergedData) {
-        state.mergedData?.references?.minByOrNull { it.chapterPriority }?.let { ref ->
-            state.mergedData.sources.find { it.id == ref.mangaSourceId }?.name
-        }
-    }
-    val expandedGroupKeys = remember { androidx.compose.runtime.mutableStateListOf<String>() }
-    var showJumpDialog by remember { mutableStateOf(false) }
-    val jumpScope = rememberCoroutineScope()
-    val parallaxProvider = remember { { 0f } }
     // KMK <--
 
     val insetPadding = WindowInsets.systemBars.only(WindowInsetsSides.Horizontal).asPaddingValues()
@@ -1273,109 +1065,43 @@ private fun MangaScreenLargeImpl(
                             .verticalScroll(rememberScrollState())
                             .padding(bottom = contentPadding.calculateBottomPadding()),
                     ) {
-                        // KMK -->
-                        if (isModernDetails) {
-                            ModernMangaInfoHeader(
-                                appBarPadding = contentPadding.calculateTopPadding(),
-                                manga = state.manga,
-                                sourceName = remember { state.source.getNameForMangaInfo(state.mergedData?.sources) },
-                                isStubSource = remember { state.source is StubSource },
-                                isSourceIncognito = remember { state.source.isIncognitoModeEnabled() },
-                                meta = state.meta,
-                                onCoverClick = onCoverClicked,
-                                doSearch = onSearch,
-                                librarySearch = librarySearch,
-                                onSourceClick = onSourceClick,
-                                onCoverLoaded = onCoverLoaded,
-                                coverRatio = coverRatio,
-                                parallaxOffset = parallaxProvider,
-                            )
-                        } else {
-                            // KMK <--
-                            MangaInfoBox(
-                                isTabletUi = true,
-                                appBarPadding = contentPadding.calculateTopPadding(),
-                                manga = state.manga,
-                                sourceName = remember { state.source.getNameForMangaInfo(state.mergedData?.sources) },
-                                isStubSource = remember { state.source is StubSource },
-                                // KMK -->
-                                isSourceIncognito = remember { state.source.isIncognitoModeEnabled() },
-                                // KMK <--
-                                onCoverClick = onCoverClicked,
-                                doSearch = onSearch,
-                                // KMK -->
-                                librarySearch = librarySearch,
-                                onSourceClick = onSourceClick,
-                                onCoverLoaded = onCoverLoaded,
-                                coverRatio = coverRatio,
-                                // KMK <--
-                            )
+                        MangaInfoBox(
+                            isTabletUi = true,
+                            appBarPadding = contentPadding.calculateTopPadding(),
+                            manga = state.manga,
+                            sourceName = remember { state.source.getNameForMangaInfo(state.mergedData?.sources) },
+                            isStubSource = remember { state.source is StubSource },
                             // KMK -->
-                        }
-                        // KMK <--
-                        if (isModernDetails) {
-                            ModernMangaActionRow(
-                                favorite = state.manga.favorite,
-                                trackingCount = state.trackingCount,
-                                trackingProgressLabel = state.tracks.maxOfOrNull { it.lastChapterRead }
-                                    ?.takeIf { it > 0 }
-                                    ?.let { "Ch ${formatChapterNumber(it)}" },
-                                nextUpdate = nextUpdate,
-                                isUserIntervalMode = state.manga.fetchInterval < 0,
-                                status = state.manga.status,
-                                interval = state.manga.fetchInterval,
-                                onAddToLibraryClicked = onAddToLibraryClicked,
-                                onWebViewClicked = onWebViewClicked,
-                                onWebViewLongClicked = onWebViewLongClicked,
-                                onTrackingClicked = onTrackingClicked,
-                                onEditIntervalClicked = onEditIntervalClicked,
-                                onEditCategory = onEditCategoryClicked,
-                                onMergeClicked = onMergeClicked.takeUnless { state.showMergeInOverflow },
-                            )
-                            ModernStatCardsRow(
-                                cards = buildModernStatCards(
-                                    chaptersCount = chapters.size,
-                                    sourcesCount = state.mergedData?.sources?.size,
-                                    rating = ratingOf(state.meta),
-                                    trackingProgressLabel = state.tracks.maxOfOrNull { it.lastChapterRead }
-                                        ?.takeIf { it > 0 }
-                                        ?.let { "Ch ${formatChapterNumber(it)}" },
-                                    chaptersLabel = stringResource(MR.strings.chapters),
-                                    sourcesLabel = stringResource(MR.strings.label_sources),
-                                    ratingLabel = stringResource(KMR.strings.stat_rating),
-                                    trackingLabel = stringResource(MR.strings.manga_tracking_tab),
-                                ),
-                            )
-                            ModernReadingProgressCard(
-                                readCount = chapters.count { it.chapter.read },
-                                totalCount = chapters.size,
-                                currentChapterNumber = chapters.firstOrNull { !it.chapter.read }?.chapter?.chapterNumber,
-                                onContinueReading = onContinueReading,
-                            )
-                        } else {
+                            isSourceIncognito = remember { state.source.isIncognitoModeEnabled() },
                             // KMK <--
-                            MangaActionRow(
-                                favorite = state.manga.favorite,
-                                trackingCount = state.trackingCount,
-                                nextUpdate = nextUpdate,
-                                isUserIntervalMode = state.manga.fetchInterval < 0,
-                                onAddToLibraryClicked = onAddToLibraryClicked,
-                                onWebViewClicked = onWebViewClicked,
-                                onWebViewLongClicked = onWebViewLongClicked,
-                                onTrackingClicked = onTrackingClicked,
-                                onEditIntervalClicked = onEditIntervalClicked,
-                                onEditCategory = onEditCategoryClicked,
-                                // SY -->
-                                onMergeClicked = onMergeClicked.takeUnless { state.showMergeInOverflow },
-                                // SY <--
-                                // KMK -->
-                                status = state.manga.status,
-                                interval = state.manga.fetchInterval,
-                                // KMK <--
-                            )
+                            onCoverClick = onCoverClicked,
+                            doSearch = onSearch,
                             // KMK -->
-                        }
-                        // KMK <--
+                            librarySearch = librarySearch,
+                            onSourceClick = onSourceClick,
+                            onCoverLoaded = onCoverLoaded,
+                            coverRatio = coverRatio,
+                            // KMK <--
+                        )
+                        MangaActionRow(
+                            favorite = state.manga.favorite,
+                            trackingCount = state.trackingCount,
+                            nextUpdate = nextUpdate,
+                            isUserIntervalMode = state.manga.fetchInterval < 0,
+                            onAddToLibraryClicked = onAddToLibraryClicked,
+                            onWebViewClicked = onWebViewClicked,
+                            onWebViewLongClicked = onWebViewLongClicked,
+                            onTrackingClicked = onTrackingClicked,
+                            onEditIntervalClicked = onEditIntervalClicked,
+                            onEditCategory = onEditCategoryClicked,
+                            // SY -->
+                            onMergeClicked = onMergeClicked.takeUnless { state.showMergeInOverflow },
+                            // SY <--
+                            // KMK -->
+                            status = state.manga.status,
+                            interval = state.manga.fetchInterval,
+                            // KMK <--
+                        )
                         // SY -->
                         metadataDescription?.invoke(
                             state,
@@ -1398,9 +1124,6 @@ private fun MangaScreenLargeImpl(
                                 SearchMetadataChips(state.meta, state.source.id, state.manga.genre)
                             },
                             // SY <--
-                            // KMK -->
-                            modern = isModernDetails,
-                            // KMK <--
                         )
                         // SY -->
                         if (!state.showRecommendationsInOverflow || state.showMergeWithAnother) {
@@ -1487,97 +1210,35 @@ private fun MangaScreenLargeImpl(
                                 val missingChapterCount = remember(chapters) {
                                     chapters.map { it.chapter.chapterNumber }.missingChaptersCount()
                                 }
-                                // KMK -->
-                                if (isModernDetails) {
-                                    ModernChapterHeader(
-                                        chapterCount = chapters.size,
-                                        missingChapterCount = missingChapterCount,
-                                        enabled = !isAnySelected,
-                                        preferredLabel = preferredSourceLabel,
-                                        onPreferredClick = onMergedSettingsClicked.takeIf { state.manga.source == MERGED_SOURCE_ID },
-                                        onJumpClick = { showJumpDialog = true },
-                                        onClick = onFilterButtonClicked,
-                                    )
-                                } else {
-                                    // KMK <--
-                                    ChapterHeader(
-                                        enabled = !isAnySelected,
-                                        chapterCount = chapters.size,
-                                        missingChapterCount = missingChapterCount,
-                                        onClick = onFilterButtonClicked,
-                                    )
-                                    // KMK -->
-                                }
-                                // KMK <--
+                                ChapterHeader(
+                                    enabled = !isAnySelected,
+                                    chapterCount = chapters.size,
+                                    missingChapterCount = missingChapterCount,
+                                    onClick = onFilterButtonClicked,
+                                )
                             }
 
-                            // KMK -->
-                            if (isModernDetails) {
-                                groupedChapterItems(
-                                    rows = groupedRows,
-                                    expandedGroupKeys = expandedGroupKeys.toSet(),
-                                    onToggleGroupExpanded = { key ->
-                                        if (key in expandedGroupKeys) expandedGroupKeys.remove(key) else expandedGroupKeys.add(key)
-                                    },
-                                    priorityByMangaId = priorityByMangaId,
-                                    sourceNameForMangaId = { mangaId ->
-                                        state.mergedData?.manga?.get(mangaId)?.source?.let { sourceId ->
-                                            state.mergedData.sources.find { it.id == sourceId }?.name
-                                        }
-                                    },
-                                    manga = state.manga,
-                                    isAnyChapterSelected = chapters.fastAny { it.selected },
-                                    chapterSwipeStartAction = chapterSwipeStartAction,
-                                    chapterSwipeEndAction = chapterSwipeEndAction,
-                                    alwaysShowReadingProgress = state.alwaysShowReadingProgress,
-                                    onChapterClicked = onChapterClicked,
-                                    onDownloadChapter = onDownloadChapter,
-                                    onChapterSelected = onChapterSelected,
-                                    onChapterSwipe = onChapterSwipe,
-                                )
-                            } else {
-                                // KMK <--
-                                sharedChapterItems(
-                                    manga = state.manga,
-                                    mergedData = state.mergedData,
-                                    chapters = listItem,
-                                    isAnyChapterSelected = chapters.fastAny { it.selected },
-                                    chapterSwipeStartAction = chapterSwipeStartAction,
-                                    chapterSwipeEndAction = chapterSwipeEndAction,
-                                    // SY -->
-                                    alwaysShowReadingProgress = state.alwaysShowReadingProgress,
-                                    // SY <--
-                                    onChapterClicked = onChapterClicked,
-                                    onDownloadChapter = onDownloadChapter,
-                                    onChapterSelected = onChapterSelected,
-                                    onChapterSwipe = onChapterSwipe,
-                                )
-                                // KMK -->
-                            }
-                            // KMK <--
+                            sharedChapterItems(
+                                manga = state.manga,
+                                mergedData = state.mergedData,
+                                chapters = listItem,
+                                isAnyChapterSelected = chapters.fastAny { it.selected },
+                                chapterSwipeStartAction = chapterSwipeStartAction,
+                                chapterSwipeEndAction = chapterSwipeEndAction,
+                                // SY -->
+                                alwaysShowReadingProgress = state.alwaysShowReadingProgress,
+                                // SY <--
+                                onChapterClicked = onChapterClicked,
+                                onDownloadChapter = onDownloadChapter,
+                                onChapterSelected = onChapterSelected,
+                                onChapterSwipe = onChapterSwipe,
+                            )
                         }
                     }
                 },
             )
         }
     }
-
-    // KMK -->
-    if (showJumpDialog) {
-        JumpToChapterDialog(
-            onDismissRequest = { showJumpDialog = false },
-            onJump = { target ->
-                jumpScope.launch {
-                    chapterListState.scrollToGroupedChapter(
-                        rows = groupedRows,
-                        targetNumber = target,
-                        estimatedIndex = 4,
-                    )
-                }
-            },
-        )
-    }
-    // KMK <--
 }
 
 @Composable

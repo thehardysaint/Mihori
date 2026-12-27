@@ -408,20 +408,4 @@
     <string name="nsfw_shown">18+ shown</string>
     <string name="nsfw_hidden">18+ hidden</string>
     <string name="source_not_installed_hint">This source extension isn\'t installed. Install it from Browse to open this entry.</string>
-    <string name="details_page_style">Details page style</string>
-    <string name="details_style_modern">Modern</string>
-    <string name="details_style_classic">Classic</string>
-    <string name="stat_chapters">Chapters</string>
-    <string name="stat_sources">Sources</string>
-    <string name="stat_rating">Rating</string>
-    <string name="reading_progress">Reading progress</string>
-    <string name="not_started">Not started</string>
-    <string name="chapters_read_of">%1$d of %2$d chapters read</string>
-    <string name="on_chapter">Chapter %1$s</string>
-    <string name="jump_to_chapter">Jump to chapter</string>
-    <string name="jump_to_hint">Chapter number</string>
-    <string name="group_sources_opens">%1$d sources · opens %2$s</string>
-    <string name="preferred_source">Preferred: %s</string>
-    <string name="read_more">Read more</string>
-    <string name="read_less">Show less</string>
 </resources>

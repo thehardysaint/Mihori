@@ -63,7 +63,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
@@ -364,9 +363,6 @@ fun ExpandableMangaDescription(
     doSearch: (query: String, global: Boolean) -> Unit,
     // SY <--
     modifier: Modifier = Modifier,
-    // KMK -->
-    modern: Boolean = false,
-    // KMK <--
 ) {
     // KMK -->
     val uiPreferences = Injekt.get<UiPreferences>()
@@ -389,19 +385,6 @@ fun ExpandableMangaDescription(
                 .padding(horizontal = 16.dp)
                 .clickableNoIndication { onExpanded(!expanded) },
         )
-        // KMK -->
-        if (modern) {
-            TextButton(
-                onClick = { onExpanded(!expanded) },
-                modifier = Modifier.padding(horizontal = 8.dp),
-            ) {
-                Text(
-                    text = stringResource(if (expanded) KMR.strings.read_less else KMR.strings.read_more),
-                    color = MaterialTheme.colorScheme.primary,
-                )
-            }
-        }
-        // KMK <--
         val tags = tagsProvider()
         if (!tags.isNullOrEmpty()) {
             Box(
@@ -441,22 +424,7 @@ fun ExpandableMangaDescription(
                         },
                     )
                 }
-                // KMK -->
-                if (modern) {
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = MaterialTheme.padding.medium),
-                        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.padding.extraSmall),
-                    ) {
-                        items(items = tags) {
-                            TagsChip(
-                                modifier = DefaultTagChipModifier,
-                                text = it,
-                                onClick = { onTagSearch(it) },
-                                pureDarkMode = pureDarkMode,
-                            )
-                        }
-                    }
-                } else if (expanded) {
+                if (expanded) {
                     // SY -->
                     if (searchMetadataChips != null) {
                         NamespaceTags(
@@ -695,7 +663,7 @@ private fun MangaAndSourceTitlesSmall(
 
 @Suppress("UnusedReceiverParameter")
 @Composable
-fun ColumnScope.MangaContentInfo(
+private fun ColumnScope.MangaContentInfo(
     title: String,
     author: String?,
     artist: String?,
@@ -710,8 +678,6 @@ fun ColumnScope.MangaContentInfo(
     // KMK -->
     librarySearch: (query: String) -> Unit,
     onSourceClick: () -> Unit,
-    modernPills: Boolean = false,
-    extraPillLabel: String? = null,
     // KMK <--
 ) {
     val context = LocalContext.current
@@ -828,57 +794,6 @@ fun ColumnScope.MangaContentInfo(
 
     Spacer(modifier = Modifier.height(2.dp))
 
-    // KMK -->
-    if (modernPills) {
-        androidx.compose.foundation.layout.FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            MihoriPillContent(
-                text = when (status) {
-                    SManga.ONGOING.toLong() -> stringResource(MR.strings.ongoing)
-                    SManga.COMPLETED.toLong() -> stringResource(MR.strings.completed)
-                    SManga.LICENSED.toLong() -> stringResource(MR.strings.licensed)
-                    SManga.PUBLISHING_FINISHED.toLong() -> stringResource(MR.strings.publishing_finished)
-                    SManga.CANCELLED.toLong() -> stringResource(MR.strings.cancelled)
-                    SManga.ON_HIATUS.toLong() -> stringResource(MR.strings.on_hiatus)
-                    else -> stringResource(MR.strings.unknown)
-                },
-            )
-            extraPillLabel?.let { MihoriPillContent(text = it) }
-            MihoriPillContent(
-                text = sourceName,
-                onClick = { onSourceClick() },
-                onLongClick = {
-                    tagSelected = sourceName
-                    showMenu = true
-                },
-            )
-            if (isSourceIncognito) {
-                Box(modifier = Modifier.size(28.dp), contentAlignment = Alignment.Center) {
-                    Icon(
-                        painter = rememberVectorPainter(ImageVector.vectorResource(R.drawable.ic_glasses_with_hat_24dp)),
-                        contentDescription = stringResource(MR.strings.pref_incognito_mode),
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-            }
-            if (isStubSource) {
-                Box(modifier = Modifier.size(28.dp), contentAlignment = Alignment.Center) {
-                    Icon(
-                        imageVector = Icons.Filled.Warning,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-            }
-        }
-        return
-    }
-    // KMK <--
-
     Row(
         modifier = Modifier.secondaryItemAlpha(),
         verticalAlignment = Alignment.CenterVertically,
@@ -955,38 +870,6 @@ fun ColumnScope.MangaContentInfo(
         }
     }
 }
-
-// KMK -->
-@Composable
-private fun MihoriPillContent(
-    text: String,
-    onClick: (() -> Unit)? = null,
-    onLongClick: (() -> Unit)? = null,
-) {
-    Box(
-        modifier = Modifier
-            .clip(androidx.compose.foundation.shape.CircleShape)
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f))
-            .then(
-                if (onClick != null) {
-                    Modifier.clickableNoIndication(onClick = onClick, onLongClick = onLongClick)
-                } else {
-                    Modifier
-                },
-            )
-            .padding(horizontal = 10.dp, vertical = 5.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
-// KMK <--
 
 @Composable
 private fun descriptionAnnotator(loadImages: Boolean, linkStyle: SpanStyle) = remember(loadImages, linkStyle) {

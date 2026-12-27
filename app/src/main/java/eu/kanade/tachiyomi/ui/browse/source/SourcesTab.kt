@@ -55,7 +55,7 @@ fun Screen.sourcesTab(
     val languagesLabel = if ("all" in enabledLanguages) {
         stringResource(KMR.strings.languages_filter_all)
     } else {
-        stringResource(KMR.strings.languages_filter_count, enabledLanguages.size)
+        stringResource(KMR.strings.languages_filter_count, enabledLanguages.size.toString())
     }
     // KMK <--
 
