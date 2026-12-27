@@ -89,6 +89,8 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
@@ -296,6 +298,16 @@ class MangaScreenModel(
     }
     // SY <--
 
+    // KMK -->
+    private data class LoadedFirstState(
+        val mergedData: MergedMangaData?,
+        val chapters: List<ChapterList.Item>,
+        val meta: FlatMetadata?,
+        val availableScanlators: Collection<String>,
+        val excludedScanlators: Collection<String>,
+    )
+    // KMK <--
+
     /**
      * Helper function to update the UI state only if it's currently in success state
      */
@@ -433,27 +445,57 @@ class MangaScreenModel(
         screenModelScope.launchIO {
             val manga = getMangaAndChapters.awaitManga(mangaId)
 
-            // SY -->
-            val mergedData = getMergedReferencesById.await(mangaId).takeIf { it.isNotEmpty() }?.let { references ->
-                MergedMangaData(
-                    references,
-                    getMergedMangaById.await(mangaId).associateBy { it.id },
-                    references.map { it.mangaSourceId }.distinct()
-                        .map { sourceManager.getOrStub(it) },
+            // KMK -->
+            // These reads are independent: run them concurrently instead of one after another,
+            // and publish the first state before the chapter-flags write below.
+            val loaded = coroutineScope {
+                val mergedDataDeferred = async {
+                    // SY -->
+                    getMergedReferencesById.await(mangaId).takeIf { it.isNotEmpty() }?.let { references ->
+                        MergedMangaData(
+                            references,
+                            getMergedMangaById.await(mangaId).associateBy { it.id },
+                            references.map { it.mangaSourceId }.distinct()
+                                .map { sourceManager.getOrStub(it) },
+                        )
+                    }
+                    // SY <--
+                }
+                val chaptersDeferred = async {
+                    val mergedData = mergedDataDeferred.await()
+                    if (manga.source == MERGED_SOURCE_ID) {
+                        getMergedChaptersByMangaId.await(mangaId, applyFilter = true)
+                    } else {
+                        getMangaAndChapters.awaitChapters(mangaId, applyFilter = true)
+                    }.toChapterListItems(manga, mergedData)
+                }
+                val metaDeferred = async { getFlatMetadata.await(mangaId) }
+                val availableScanlatorsDeferred = async {
+                    if (manga.source == MERGED_SOURCE_ID) {
+                        getAvailableScanlators.awaitMerge(mangaId)
+                    } else {
+                        getAvailableScanlators.await(mangaId)
+                    }
+                }
+                val excludedScanlatorsDeferred = async { getExcludedScanlators.await(mangaId) }
+
+                LoadedFirstState(
+                    mergedData = mergedDataDeferred.await(),
+                    chapters = chaptersDeferred.await(),
+                    meta = metaDeferred.await(),
+                    availableScanlators = availableScanlatorsDeferred.await(),
+                    excludedScanlators = excludedScanlatorsDeferred.await(),
                 )
             }
-            val chapters = if (manga.source == MERGED_SOURCE_ID) {
-                getMergedChaptersByMangaId.await(mangaId, applyFilter = true)
-            } else {
-                getMangaAndChapters.awaitChapters(mangaId, applyFilter = true)
-            }
-                .toChapterListItems(manga, mergedData)
-            val meta = getFlatMetadata.await(mangaId)
-            // SY <--
+            val mergedData = loaded.mergedData
+            val chapters = loaded.chapters
+            val meta = loaded.meta
+            // KMK <--
 
-            if (!manga.favorite) {
-                setMangaDefaultChapterFlags.await(manga)
-            }
+            // KMK -->
+            // (Chapter-flags defaulting moved below the first publish so the page can open
+            // without waiting for that write; the reactive pipeline re-emits with it applied.)
+            // KMK <--
 
             val needRefreshInfo = !manga.initialized
             val needRefreshChapter = chapters.isEmpty()
@@ -469,13 +511,9 @@ class MangaScreenModel(
                     isFromSource = isFromSource,
                     chapters = chapters,
                     // SY -->
-                    availableScanlators = if (manga.source == MERGED_SOURCE_ID) {
-                        getAvailableScanlators.awaitMerge(mangaId)
-                    } else {
-                        getAvailableScanlators.await(mangaId)
-                    }.toImmutableSet(),
+                    availableScanlators = loaded.availableScanlators.toImmutableSet(),
                     // SY <--
-                    excludedScanlators = getExcludedScanlators.await(mangaId).toImmutableSet(),
+                    excludedScanlators = loaded.excludedScanlators.toImmutableSet(),
                     isRefreshingData = needRefreshInfo || needRefreshChapter,
                     dialog = null,
                     hideMissingChapters = libraryPreferences.hideMissingChapters.get(),
@@ -497,6 +535,12 @@ class MangaScreenModel(
                     // SY <--
                 )
             }
+
+            // KMK -->
+            if (!manga.favorite) {
+                setMangaDefaultChapterFlags.await(manga)
+            }
+            // KMK <--
 
             // Start observe tracking since it only needs mangaId
             observeTrackers()

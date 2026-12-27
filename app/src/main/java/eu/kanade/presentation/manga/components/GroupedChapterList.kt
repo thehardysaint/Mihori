@@ -252,7 +252,7 @@ private fun GroupedChapterGroup(
                 Text(
                     text = stringResource(
                         tachiyomi.i18n.kmk.KMR.strings.group_sources_opens,
-                        group.entries.size.toString(),
+                        group.entries.size,
                         preferredLabel,
                     ),
                     style = MaterialTheme.typography.bodySmall,
@@ -307,7 +307,13 @@ private fun GroupedChapterGroup(
                     onDownloadChapter = onDownloadChapter,
                     onChapterSelected = onChapterSelected,
                     onChapterSwipe = onChapterSwipe,
-                    titleOverride = sourceNameForMangaId(entry.chapter.mangaId) ?: entry.chapter.name,
+                    // KMK -->
+                    // Keep the original chapter row (title/scanlator/source) so expanded
+                    // duplicates look identical to the classic list; the source is already
+                    // named by the group header above.
+                    titleOverride = null,
+                    sourceNameOverride = sourceNameForMangaId(entry.chapter.mangaId),
+                    // KMK <--
                     modifier = Modifier.padding(start = 24.dp),
                 )
             }
@@ -355,6 +361,9 @@ private fun ChapterEntryItem(
     onChapterSelected: (ChapterList.Item, Boolean, Boolean) -> Unit,
     onChapterSwipe: (ChapterList.Item, LibraryPreferences.ChapterSwipeAction) -> Unit,
     titleOverride: String? = null,
+    // KMK -->
+    sourceNameOverride: String? = null,
+    // KMK <--
     modifier: Modifier = Modifier,
 ) {
     val haptic = LocalHapticFeedback.current
@@ -375,7 +384,9 @@ private fun ChapterEntryItem(
             .takeIf { (!item.chapter.read || alwaysShowReadingProgress) && it > 0L }
             ?.let { stringResource(MR.strings.chapter_progress, it + 1) },
         scanlator = item.chapter.scanlator.takeIf { !it.isNullOrBlank() && item.showScanlator },
-        sourceName = item.sourceName,
+        // KMK -->
+        sourceName = sourceNameOverride ?: item.sourceName,
+        // KMK <--
         read = item.chapter.read,
         bookmark = item.chapter.bookmark,
         selected = item.selected,
