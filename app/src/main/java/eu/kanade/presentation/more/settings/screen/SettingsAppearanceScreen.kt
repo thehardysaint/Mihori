@@ -337,6 +337,22 @@ object SettingsAppearanceScreen : SearchableSettings {
                     title = stringResource(KMR.strings.pref_theme_cover_based_style),
                     enabled = mangaInfoThemeCoverBased,
                 ),
+                Preference.PreferenceItem.ListPreference(
+                    preference = uiPreferences.detailsPageStyle,
+                    entries = eu.kanade.domain.ui.model.DetailsPageStyle.entries
+                        .associateWith {
+                            stringResource(
+                                when (it) {
+                                    eu.kanade.domain.ui.model.DetailsPageStyle.MODERN ->
+                                        KMR.strings.details_style_modern
+                                    eu.kanade.domain.ui.model.DetailsPageStyle.CLASSIC ->
+                                        KMR.strings.details_style_classic
+                                },
+                            )
+                        }
+                        .toImmutableMap(),
+                    title = stringResource(KMR.strings.details_page_style),
+                ),
                 Preference.PreferenceItem.SwitchPreference(
                     preference = uiPreferences.usePanoramaCoverMangaInfo,
                     title = stringResource(KMR.strings.pref_panorama_cover),
