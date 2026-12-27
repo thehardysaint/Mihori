@@ -35,6 +35,9 @@ class UiPreferences(
 
     val themeCoverBased: Preference<Boolean> = preferenceStore.getBoolean("pref_theme_cover_based_key", true)
 
+    val detailsPageStyle: Preference<eu.kanade.domain.ui.model.DetailsPageStyle> =
+        preferenceStore.getEnum("pref_details_page_style", eu.kanade.domain.ui.model.DetailsPageStyle.MODERN)
+
     val themeCoverBasedStyle: Preference<PaletteStyle> = preferenceStore.getEnum("pref_theme_cover_based_style_key", PaletteStyle.Vibrant)
 
     val preloadLibraryColor: Preference<Boolean> = preferenceStore.getBoolean("pref_preload_library_color_key", true)

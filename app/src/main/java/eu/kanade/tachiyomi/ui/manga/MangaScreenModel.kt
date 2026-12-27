@@ -85,6 +85,7 @@ import exh.util.nullIfEmpty
 import exh.util.trimOrNull
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableSet
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.CancellationException
@@ -1848,21 +1849,28 @@ class MangaScreenModel(
                     } else {
                         tracks
                     }
-                    supportedTrackerTracks
+                    val filteredTracks = supportedTrackerTracks
                         .filter {
                             it.trackerId != trackerManager.mdList.id ||
                                 it.status != FollowStatus.UNFOLLOWED.long
                         }
-                        .size to supportedTrackers.isNotEmpty()
+                    Triple(
+                        filteredTracks.size,
+                        supportedTrackers.isNotEmpty(),
+                        filteredTracks.toImmutableList(),
+                    )
                 }
                 // SY <--
                 .flowWithLifecycle(lifecycle)
                 .distinctUntilChanged()
-                .collectLatest { (trackingCount, hasLoggedInTrackers) ->
+                .collectLatest { (trackingCount, hasLoggedInTrackers, tracks) ->
                     updateSuccessState {
                         it.copy(
                             trackingCount = trackingCount,
                             hasLoggedInTrackers = hasLoggedInTrackers,
+                            // KMK -->
+                            tracks = tracks,
+                            // KMK <--
                         )
                     }
                 }
@@ -1996,6 +2004,9 @@ class MangaScreenModel(
             val excludedScanlators: ImmutableSet<String>,
             val trackingCount: Int = 0,
             val hasLoggedInTrackers: Boolean = false,
+            // KMK -->
+            val tracks: ImmutableList<Track> = persistentListOf(),
+            // KMK <--
             val isRefreshingData: Boolean = false,
             val dialog: Dialog? = null,
             val hasPromptedToAddBefore: Boolean = false,
