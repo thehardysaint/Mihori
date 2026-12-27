@@ -157,7 +157,6 @@ fun ModernMangaInfoHeader(
         AsyncImage(
             model = ImageRequest.Builder(LocalContext.current)
                 .data(manga)
-                .crossfade(true)
                 .build(),
             contentDescription = null,
             contentScale = ContentScale.Crop,
@@ -180,7 +179,7 @@ fun ModernMangaInfoHeader(
                     )
                 }
                 .background(MaterialTheme.colorScheme.surfaceTint.copy(alpha = 0.4f))
-                .blur(18.dp)
+                .blur(12.dp)
                 .alpha(0.35f),
         )
 
