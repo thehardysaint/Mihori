@@ -4,6 +4,10 @@ package eu.kanade.domain.ui.model
 /** Visual style of the manga details screen. */
 enum class DetailsPageStyle {
     MODERN,
+    // KMK -->
+    HERO,
+    DETAILED,
+    // KMK <--
     CLASSIC,
 }
 // KMK <--

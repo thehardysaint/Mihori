@@ -345,6 +345,12 @@ object SettingsAppearanceScreen : SearchableSettings {
                                 when (it) {
                                     eu.kanade.domain.ui.model.DetailsPageStyle.MODERN ->
                                         KMR.strings.details_style_modern
+                                    // KMK -->
+                                    eu.kanade.domain.ui.model.DetailsPageStyle.HERO ->
+                                        KMR.strings.details_style_hero
+                                    eu.kanade.domain.ui.model.DetailsPageStyle.DETAILED ->
+                                        KMR.strings.details_style_detailed
+                                    // KMK <--
                                     eu.kanade.domain.ui.model.DetailsPageStyle.CLASSIC ->
                                         KMR.strings.details_style_classic
                                 },

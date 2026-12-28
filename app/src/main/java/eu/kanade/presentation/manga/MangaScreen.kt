@@ -464,7 +464,7 @@ private fun MangaScreenSmallImpl(
 
     // KMK -->
     val detailsStyle by uiPreferences.detailsPageStyle.collectAsState()
-    val isModernDetails = detailsStyle == eu.kanade.domain.ui.model.DetailsPageStyle.MODERN
+    val isModernDetails = detailsStyle != eu.kanade.domain.ui.model.DetailsPageStyle.CLASSIC
     val groupedRows = remember(listItem) { buildGroupedChapterRows(listItem) }
     val priorityByMangaId = remember(state.mergedData) {
         state.mergedData?.references.orEmpty().mapNotNull { ref ->
@@ -671,6 +671,9 @@ private fun MangaScreenSmallImpl(
                                 onCoverLoaded = onCoverLoaded,
                                 coverRatio = coverRatio,
                                 parallaxOffset = parallaxProvider,
+                                // KMK -->
+                                variant = detailsStyle,
+                                // KMK <--
                             )
                         } else {
                             // KMK <--
@@ -1099,7 +1102,7 @@ private fun MangaScreenLargeImpl(
 
     // KMK -->
     val detailsStyle by uiPreferences.detailsPageStyle.collectAsState()
-    val isModernDetails = detailsStyle == eu.kanade.domain.ui.model.DetailsPageStyle.MODERN
+    val isModernDetails = detailsStyle != eu.kanade.domain.ui.model.DetailsPageStyle.CLASSIC
     val groupedRows = remember(listItem) { buildGroupedChapterRows(listItem) }
     val priorityByMangaId = remember(state.mergedData) {
         state.mergedData?.references.orEmpty().mapNotNull { ref ->
@@ -1291,6 +1294,9 @@ private fun MangaScreenLargeImpl(
                                 onCoverLoaded = onCoverLoaded,
                                 coverRatio = coverRatio,
                                 parallaxOffset = parallaxProvider,
+                                // KMK -->
+                                variant = detailsStyle,
+                                // KMK <--
                             )
                         } else {
                             // KMK <--
