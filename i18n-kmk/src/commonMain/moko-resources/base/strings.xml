@@ -432,6 +432,10 @@
     <string name="source_order_manual">Manual</string>
     <string name="source_order_az">A to Z</string>
     <string name="source_order_sort_by">SORT SOURCES BY</string>
+    <string name="settings_section_reading">Reading &amp; content</string>
+    <string name="settings_section_sync">Sync &amp; accounts</string>
+    <string name="settings_section_system">System</string>
+    <string name="settings_search_hint">Search settings</string>
     <string name="source_not_installed_hint">This source extension isn\'t installed. Install it from Browse to open this entry.</string>
     <string name="details_page_style">Details page style</string>
     <string name="details_style_modern">Modern</string>
