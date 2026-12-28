@@ -54,8 +54,7 @@ class ExtensionInstallerPreference(
 
     override fun get(): ExtensionInstaller {
         // KMK -->
-        // Extensions are always installed privately (sandboxed); there is no chooser anymore.
-        return ExtensionInstaller.PRIVATE
+        return basePref.get()
         // KMK <--
     }
 

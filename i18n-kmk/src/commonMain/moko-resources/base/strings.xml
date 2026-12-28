@@ -435,6 +435,7 @@
     <string name="quick_downloads">Downloads</string>
     <string name="quick_random">Random</string>
     <string name="quick_extensions">Extension</string>
+    <string name="quick_translation">Translation</string>
     <string name="quick_reader_settings">Reader settings</string>
     <string name="pref_show_home_button">Show Home tab</string>
     <string name="pref_show_library_button">Show Library tab</string>

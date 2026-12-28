@@ -3,6 +3,7 @@ package eu.kanade.presentation.mihon.components
 // KMK -->
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -18,7 +20,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.NavigationRailDefaults
@@ -30,13 +34,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeEffect
+import eu.kanade.tachiyomi.R
 import tachiyomi.presentation.core.components.material.LocalBottomBarAlpha
 import tachiyomi.presentation.core.components.material.withBarAlpha
 
@@ -62,34 +70,77 @@ fun MihoriNavigationBar(
     modifier: Modifier = Modifier,
     hazeState: HazeState? = null,
     windowInsets: WindowInsets = NavigationBarDefaults.windowInsets,
+    profileAvatar: (@Composable () -> Unit)? = null,
 ) {
     val alpha = LocalBottomBarAlpha.current
     val containerColor = NavigationBarDefaults.containerColor.withBarAlpha(alpha)
 
-    Surface(
-        color = containerColor,
+    Row(
         modifier = modifier
             .fillMaxWidth()
-            .let { if (hazeState != null) it.hazeEffect(hazeState, rememberMihoriFrost(containerColor.copy(alpha = 0.82f), 20.dp)) else it },
-        tonalElevation = 0.dp,
+            .windowInsetsPadding(windowInsets)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
+        Surface(
+            color = containerColor,
+            shape = MihoriShapes.Pill,
             modifier = Modifier
-                .fillMaxWidth()
-                .windowInsetsPadding(windowInsets)
-                .height(if (showLabels) 76.dp else 64.dp)
-                .padding(horizontal = 8.dp, vertical = 8.dp)
-                .selectableGroup(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically,
+                .weight(1f)
+                .height(if (showLabels) 64.dp else 56.dp)
+                .let { if (hazeState != null) it.hazeEffect(hazeState, rememberMihoriFrost(containerColor.copy(alpha = 0.82f), 20.dp)) else it },
+            tonalElevation = 0.dp,
         ) {
-            items.filter { it.enabled }.forEach { item ->
-                MihoriNavBarItem(
-                    item = item,
-                    selected = item.key == selectedKey,
-                    showLabel = showLabels,
-                )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 4.dp)
+                    .selectableGroup(),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                items.filter { it.enabled }.forEach { item ->
+                    MihoriNavBarItem(
+                        item = item,
+                        selected = item.key == selectedKey,
+                        showLabel = showLabels,
+                    )
+                }
             }
+        }
+        profileAvatar?.invoke()
+    }
+}
+
+@Composable
+fun MihoriProfileAvatar(
+    coverData: Any?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .size(48.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (coverData != null) {
+            AsyncImage(
+                model = coverData,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+            )
+        } else {
+            Icon(
+                painter = painterResource(R.drawable.ic_mihori),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(28.dp),
+            )
         }
     }
 }

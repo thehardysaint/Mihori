@@ -102,15 +102,27 @@ fun MihoriLaunchAnimation(
         return
     }
 
+    // KMK -->
+    var finished by remember { mutableStateOf(false) }
+    val finish = {
+        if (!finished) {
+            finished = true
+            onFinished()
+        }
+    }
+
     Dialog(
         onDismissRequest = {},
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
-        val progress = rememberLaunchProgress((BASE_DURATION_MS * speed).toInt(), onFinished)
+        val progress = rememberLaunchProgress((BASE_DURATION_MS * speed).toInt(), finish)
         val scope = rememberCoroutineScope()
         val skipModifier = if (tapToSkip) {
             Modifier.clickable {
-                scope.launch { progress.animateTo(1f, tween(120, easing = FastOutSlowInEasing)) }
+                scope.launch {
+                    progress.animateTo(1f, tween(120, easing = FastOutSlowInEasing))
+                    finish()
+                }
             }
         } else {
             Modifier
@@ -131,19 +143,14 @@ fun MihoriLaunchAnimation(
 @Composable
 private fun rememberLaunchProgress(durationMs: Int, onFinished: () -> Unit): Animatable<Float, AnimationVector1D> {
     val progress = remember { Animatable(0f) }
-    var finished by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         progress.animateTo(1f, tween(durationMs, easing = LinearEasing))
-    }
-    LaunchedEffect(progress.value) {
-        if (progress.value >= 1f && !finished) {
-            finished = true
-            onFinished()
-        }
+        onFinished()
     }
     return progress
 }
+// KMK <--
 
 private const val BASE_DURATION_MS = 1900
 

@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.receiveAsFlow
 import tachiyomi.core.common.util.lang.launchIO
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.i18n.stringResource
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
@@ -72,10 +73,22 @@ data object BrowseTab : Tab {
     }
 
     private val switchToExtensionTabChannel = Channel<Unit>(1, BufferOverflow.DROP_OLDEST)
+    // KMK -->
+    private val switchToFeedTabChannel = Channel<Unit>(1, BufferOverflow.DROP_OLDEST)
+    private val switchToSourcesTabChannel = Channel<Unit>(1, BufferOverflow.DROP_OLDEST)
 
     fun showExtension() {
         switchToExtensionTabChannel.trySend(Unit)
     }
+
+    fun showFeed() {
+        switchToFeedTabChannel.trySend(Unit)
+    }
+
+    fun showSources() {
+        switchToSourcesTabChannel.trySend(Unit)
+    }
+    // KMK <--
 
     @Composable
     override fun Content() {
@@ -149,7 +162,21 @@ data object BrowseTab : Tab {
             switchToExtensionTabChannel.receiveAsFlow()
                 .collectLatest { state.scrollToPage(/* SY --> */2/* SY <-- */) }
         }
+        // KMK -->
+        LaunchedEffect(Unit) {
+            switchToFeedTabChannel.receiveAsFlow().collectLatest {
+                val feedIndex = tabs.indexOfFirst { it.titleRes == SYMR.strings.feed }
+                if (feedIndex >= 0) state.scrollToPage(feedIndex)
+            }
+        }
+        LaunchedEffect(Unit) {
+            switchToSourcesTabChannel.receiveAsFlow().collectLatest {
+                val sourcesIndex = tabs.indexOfFirst { it.titleRes == MR.strings.label_sources }
+                if (sourcesIndex >= 0) state.scrollToPage(sourcesIndex)
+            }
+        }
 
+        // KMK <--
         LaunchedEffect(Unit) {
             (context as? MainActivity)?.ready = true
 
