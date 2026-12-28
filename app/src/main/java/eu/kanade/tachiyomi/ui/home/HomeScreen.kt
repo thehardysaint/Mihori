@@ -73,6 +73,9 @@ object HomeScreen : Screen() {
     private const val TabNavigatorKey = "HomeTabs"
 
     private val TABS = listOf(
+        // KMK -->
+        HomeTab,
+        // KMK <--
         LibraryTab,
         UpdatesTab,
         HistoryTab,
@@ -104,8 +107,10 @@ object HomeScreen : Screen() {
             }.collectLatest { value = it }
         }
 
+        // KMK -->
+        val initialTab = TABS.firstOrNull { it.isEnabled() } ?: LibraryTab
         TabNavigator(
-            tab = LibraryTab,
+            tab = initialTab,
             key = TabNavigatorKey,
         ) { tabNavigator ->
             // KMK -->
@@ -138,6 +143,7 @@ object HomeScreen : Screen() {
                 },
             )
             val navItems = TABS.fastFilter { it.isEnabled() }.map { navItem(it) }
+                .ifEmpty { TABS.map { navItem(it) } }
             val selectedNavKey = tabNavigator.current.key
             // KMK <--
             // Provide usable navigator to content screen

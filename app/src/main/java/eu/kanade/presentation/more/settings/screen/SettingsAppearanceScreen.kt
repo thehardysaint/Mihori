@@ -514,6 +514,24 @@ object SettingsAppearanceScreen : SearchableSettings {
                     preference = uiPreferences.bottomBarLabels,
                     title = stringResource(SYMR.strings.pref_show_bottom_bar_labels),
                 ),
+                // KMK -->
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.showNavHome,
+                    title = stringResource(KMR.strings.pref_show_home_button),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.showNavLibrary,
+                    title = stringResource(KMR.strings.pref_show_library_button),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.showNavBrowse,
+                    title = stringResource(KMR.strings.pref_show_browse_button),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.showNavMore,
+                    title = stringResource(KMR.strings.pref_show_more_button),
+                ),
+                // KMK <--
             ),
         )
     }

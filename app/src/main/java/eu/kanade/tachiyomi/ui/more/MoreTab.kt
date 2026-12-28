@@ -55,11 +55,21 @@ data object MoreTab : Tab {
             val isSelected = LocalTabNavigator.current.current.key == key
             val image = AnimatedImageVector.animatedVectorResource(R.drawable.anim_more_enter)
             return TabOptions(
-                index = 4u,
+                index = 5u,
                 title = stringResource(MR.strings.label_more),
                 icon = rememberAnimatedVectorPainter(image, isSelected),
             )
         }
+
+    // KMK -->
+    @Composable
+    override fun isEnabled(): Boolean {
+        val scope = androidx.compose.runtime.rememberCoroutineScope()
+        return androidx.compose.runtime.remember {
+            Injekt.get<eu.kanade.domain.ui.UiPreferences>().showNavMore.asState(scope)
+        }.value
+    }
+    // KMK <--
 
     override suspend fun onReselect(navigator: Navigator) {
         navigator.push(SettingsScreen())

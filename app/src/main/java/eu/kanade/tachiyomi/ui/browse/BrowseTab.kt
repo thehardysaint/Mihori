@@ -51,11 +51,21 @@ data object BrowseTab : Tab {
             val isSelected = LocalTabNavigator.current.current.key == key
             val image = AnimatedImageVector.animatedVectorResource(R.drawable.anim_browse_enter)
             return TabOptions(
-                index = 3u,
+                index = 4u,
                 title = stringResource(MR.strings.browse),
                 icon = rememberAnimatedVectorPainter(image, isSelected),
             )
         }
+
+    // KMK -->
+    @Composable
+    override fun isEnabled(): Boolean {
+        val scope = rememberCoroutineScope()
+        return remember {
+            Injekt.get<eu.kanade.domain.ui.UiPreferences>().showNavBrowse.asState(scope)
+        }.value
+    }
+    // KMK <--
 
     override suspend fun onReselect(navigator: Navigator) {
         navigator.push(GlobalSearchScreen())
