@@ -236,16 +236,16 @@ data object HomeTab : Tab {
                             },
                             horizontalPadding = 0.dp,
                         )
-                        items(
-                            items = state.updates,
-                            key = { "home-update-${it.first.mangaId}" },
-                        ) { (entry, count) ->
-                            HomeUpdateRow(
-                                entry = entry,
-                                newChapters = count,
-                                onClick = { currentOnOpenManga(entry.mangaId) },
-                            )
-                        }
+                    }
+                    items(
+                        items = state.updates,
+                        key = { "home-update-${it.first.mangaId}" },
+                    ) { (entry, count) ->
+                        HomeUpdateRow(
+                            entry = entry,
+                            newChapters = count,
+                            onClick = { currentOnOpenManga(entry.mangaId) },
+                        )
                     }
                 }
 
