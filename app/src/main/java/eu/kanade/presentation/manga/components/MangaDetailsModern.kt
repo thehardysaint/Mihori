@@ -148,6 +148,9 @@ fun ModernMangaInfoHeader(
 ) {
     val usePanoramaCover by Injekt.get<UiPreferences>().usePanoramaCoverMangaInfo.collectAsState()
     val topAlignCover by Injekt.get<UiPreferences>().topAlignCover.collectAsState()
+    // KMK -->
+    val frostedChrome by Injekt.get<UiPreferences>().frostedChrome.collectAsState()
+    // KMK <--
 
     Box(modifier = modifier) {
         val backdropColors = listOf(
@@ -174,13 +177,15 @@ fun ModernMangaInfoHeader(
                     drawRect(
                         brush = Brush.verticalGradient(
                             colors = backdropColors,
-                            startY = size.height * 0.35f,
+                            startY = size.height * 0.25f,
                         ),
                     )
                 }
                 .background(MaterialTheme.colorScheme.surfaceTint.copy(alpha = 0.4f))
-                .blur(12.dp)
-                .alpha(0.35f),
+                // KMK -->
+                .blur(if (frostedChrome) 16.dp else 12.dp)
+                .alpha(if (frostedChrome) 0.45f else 0.35f),
+            // KMK <--
         )
 
         Row(
@@ -296,8 +301,10 @@ fun ModernMangaActionRow(
                     contentDescription = null,
                 )
             },
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary,
+            // KMK -->
+            containerColor = MaterialTheme.colorScheme.onSurface,
+            contentColor = MaterialTheme.colorScheme.surface,
+            // KMK <--
             onClick = onAddToLibraryClicked,
             onLongClick = onEditCategory,
             modifier = Modifier.weight(1.15f),
@@ -321,7 +328,9 @@ fun ModernMangaActionRow(
             },
             containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             contentColor = if (isUserIntervalMode || nextUpdateDays?.let { it <= 1 } == true) {
-                MaterialTheme.colorScheme.primary
+                // KMK -->
+                MaterialTheme.colorScheme.onSurface
+                // KMK <--
             } else {
                 MaterialTheme.colorScheme.onSurfaceVariant
             },
@@ -345,7 +354,9 @@ fun ModernMangaActionRow(
             contentColor = if (trackingCount == 0) {
                 MaterialTheme.colorScheme.onSurfaceVariant
             } else {
-                MaterialTheme.colorScheme.primary
+                // KMK -->
+                MaterialTheme.colorScheme.onSurface
+                // KMK <--
             },
             onClick = onTrackingClicked,
             modifier = Modifier.weight(0.9f),
@@ -494,7 +505,7 @@ fun ModernReadingProgressCard(
                     .fillMaxWidth()
                     .height(6.dp)
                     .clip(RoundedCornerShape(3.dp)),
-                color = MaterialTheme.colorScheme.primary,
+                color = MaterialTheme.colorScheme.onSurface,
                 trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
             )
             Text(
@@ -504,6 +515,12 @@ fun ModernReadingProgressCard(
             )
             Button(
                 onClick = onContinueReading,
+                // KMK -->
+                colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.onSurface,
+                    contentColor = MaterialTheme.colorScheme.surface,
+                ),
+                // KMK <--
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(

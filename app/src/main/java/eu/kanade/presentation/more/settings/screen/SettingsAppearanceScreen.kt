@@ -428,6 +428,17 @@ object SettingsAppearanceScreen : SearchableSettings {
                     preference = uiPreferences.imagesInDescription,
                     title = stringResource(MR.strings.pref_display_images_description),
                 ),
+                // KMK -->
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.frostedChrome,
+                    title = stringResource(KMR.strings.pref_frosted_chrome),
+                    subtitle = stringResource(KMR.strings.pref_frosted_chrome_summary),
+                ),
+                Preference.PreferenceItem.SwitchPreference(
+                    preference = uiPreferences.compactChapterRows,
+                    title = stringResource(KMR.strings.pref_compact_chapter_rows),
+                ),
+                // KMK <--
             ),
         )
     }

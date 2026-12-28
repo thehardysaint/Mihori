@@ -97,6 +97,12 @@ class UiPreferences(
     val usePanoramaCoverMangaInfo: Preference<Boolean> = preferenceStore.getBoolean("use_panorama_cover_manga_info", false)
 
     val topAlignCover: Preference<Boolean> = preferenceStore.getBoolean("top_align_cover", false)
+
+    /** Frosted translucent chrome (reader bars, details hero). Off = more opaque, cheaper. */
+    val frostedChrome: Preference<Boolean> = preferenceStore.getBoolean("pref_frosted_chrome", true)
+
+    /** Denser chapter rows on the details page. */
+    val compactChapterRows: Preference<Boolean> = preferenceStore.getBoolean("pref_compact_chapter_rows", false)
     // KMK <--
 
     val recommendsInOverflow: Preference<Boolean> = preferenceStore.getBoolean("recommends_in_overflow", false)

@@ -610,7 +610,8 @@ private fun MangaScreenSmallImpl(
                             }
                         }
                     },
-                containerColor = MaterialTheme.colorScheme.primary,
+                containerColor = MaterialTheme.colorScheme.onSurface,
+                contentColor = MaterialTheme.colorScheme.surface,
                 // KMK <--
             )
         },
@@ -1235,7 +1236,8 @@ private fun MangaScreenLargeImpl(
                             }
                         }
                     },
-                containerColor = MaterialTheme.colorScheme.primary,
+                containerColor = MaterialTheme.colorScheme.onSurface,
+                contentColor = MaterialTheme.colorScheme.surface,
                 // KMK <--
             )
         },
