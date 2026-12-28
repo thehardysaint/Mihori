@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Casino
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.outlined.AutoFixHigh
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Extension
@@ -109,13 +110,13 @@ data object HomeTab : Tab {
     override val options: TabOptions
         @Composable
         get() {
-            val isSelected = LocalTabNavigator.current.current.key == key
-            val image = AnimatedImageVector.animatedVectorResource(R.drawable.anim_library_enter)
+            // KMK -->
             return TabOptions(
                 index = 0u,
                 title = stringResource(KMR.strings.tab_home),
-                icon = rememberAnimatedVectorPainter(image, isSelected),
+                icon = androidx.compose.ui.graphics.vector.rememberVectorPainter(Icons.Filled.Home),
             )
+            // KMK <--
         }
 
     @Composable
