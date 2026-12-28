@@ -526,6 +526,19 @@ class AnilistApi(val client: OkHttpClient, interceptor: AnilistInterceptor) {
     companion object {
         // Registered under KMK's MAL account
         private const val CLIENT_ID = "16801"
+
+        // KMK -->
+        /**
+         * Mihori's own AniList OAuth client. Leave empty to use the shared client above, whose
+         * registered redirect is the shared mihon:// scheme (shows an app chooser when other
+         * forks are installed). To enable chooser-free login, register an app at
+         * anilist.co/settings/developer with redirect URI mihori://anilist-auth and paste its
+         * Client ID here.
+         */
+        private const val MIHORI_CLIENT_ID = ""
+        private const val MIHORI_REDIRECT_URL = "mihori://anilist-auth"
+        private val effectiveClientId: String get() = MIHORI_CLIENT_ID.ifBlank { CLIENT_ID }
+        // KMK <--
         private const val API_URL = "https://graphql.anilist.co/"
         private const val BASE_URL = "https://anilist.co/api/v2/"
         private const val BASE_MANGA_URL = "https://anilist.co/manga/"
@@ -535,7 +548,12 @@ class AnilistApi(val client: OkHttpClient, interceptor: AnilistInterceptor) {
         }
 
         fun authUrl(): Uri = "${BASE_URL}oauth/authorize".toUri().buildUpon()
-            .appendQueryParameter("client_id", CLIENT_ID)
+            // KMK -->
+            .appendQueryParameter("client_id", effectiveClientId)
+            .apply {
+                if (MIHORI_CLIENT_ID.isNotBlank()) appendQueryParameter("redirect_uri", MIHORI_REDIRECT_URL)
+            }
+            // KMK <--
             .appendQueryParameter("response_type", "token")
             .build()
     }
