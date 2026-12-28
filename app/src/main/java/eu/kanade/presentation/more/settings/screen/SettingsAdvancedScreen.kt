@@ -500,7 +500,13 @@ object SettingsAdvancedScreen : SearchableSettings {
             title = stringResource(MR.strings.label_extensions),
             preferenceItems = persistentListOf(
                 // KMK -->
-                // Extensions are always installed privately (sandboxed); there is no chooser.
+                Preference.PreferenceItem.ListPreference(
+                    preference = basePreferences.extensionInstaller,
+                    entries = basePreferences.extensionInstaller.entries.associateWith {
+                        stringResource(it.titleRes)
+                    }.toImmutableMap(),
+                    title = stringResource(MR.strings.ext_installer_pref),
+                ),
                 Preference.PreferenceItem.SwitchPreference(
                     preference = basePreferences.autoUpdateExtensions,
                     title = stringResource(KMR.strings.pref_auto_update_extensions),

@@ -11,18 +11,22 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.RssFeed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.util.fastFilter
-import androidx.compose.ui.util.fastMap
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import cafe.adriel.voyager.navigator.tab.LocalTabNavigator
@@ -33,6 +37,8 @@ import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.presentation.mihon.components.MihoriNavItem
 import eu.kanade.presentation.mihon.components.MihoriNavigationBar
 import eu.kanade.presentation.mihon.components.MihoriNavigationRail
+import eu.kanade.presentation.mihon.components.MihoriProfileAvatar
+import eu.kanade.presentation.more.settings.screen.profile.ProfileSettingsScreen
 import eu.kanade.presentation.util.Screen
 import eu.kanade.presentation.util.isTabletUi
 import eu.kanade.tachiyomi.ui.browse.BrowseTab
@@ -52,10 +58,15 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import soup.compose.material.motion.animation.materialFadeThroughIn
 import soup.compose.material.motion.animation.materialFadeThroughOut
+import tachiyomi.domain.history.model.HistoryWithRelations
+import tachiyomi.domain.history.repository.HistoryRepository
 import tachiyomi.domain.library.service.LibraryPreferences
 import tachiyomi.i18n.MR
+import tachiyomi.i18n.kmk.KMR
+import tachiyomi.i18n.sy.SYMR
 import tachiyomi.presentation.core.components.material.Scaffold
 import tachiyomi.presentation.core.i18n.pluralStringResource
+import tachiyomi.presentation.core.i18n.stringResource
 import uy.kohesive.injekt.Injekt
 import uy.kohesive.injekt.api.get
 
@@ -118,12 +129,29 @@ object HomeScreen : Screen() {
             key = TabNavigatorKey,
         ) { tabNavigator ->
             // KMK -->
+            var selectedNavKey by remember { mutableStateOf(initialTab.key) }
+
+            fun selectTab(tab: eu.kanade.presentation.util.Tab) {
+                selectedNavKey = tab.key
+                if (tabNavigator.current::class == tab::class) {
+                    scope.launch { tab.onReselect(navigator) }
+                } else {
+                    tabNavigator.current = tab
+                }
+            }
+
             @Composable
-            fun navItem(tab: eu.kanade.presentation.util.Tab): MihoriNavItem = MihoriNavItem(
+            fun navItem(
+                tab: eu.kanade.presentation.util.Tab,
+                label: String = tab.options.title,
+                icon: (@Composable (Boolean) -> Unit)? = null,
+                badge: Int? = badges[tab.key],
+                onClick: () -> Unit = { selectTab(tab) },
+            ): MihoriNavItem = MihoriNavItem(
                 key = tab.key,
-                label = tab.options.title,
-                icon = { NavigationIconItem(tab) },
-                badge = badges[tab.key],
+                label = label,
+                icon = icon ?: { NavigationIconItem(tab) },
+                badge = badge,
                 badgeDescription = when (tab) {
                     UpdatesTab -> pluralStringResource(
                         MR.plurals.notification_chapters_generic,
@@ -138,19 +166,52 @@ object HomeScreen : Screen() {
                     else -> null
                 },
                 enabled = tab.isEnabled(),
-                onClick = {
-                    if (tabNavigator.current::class == tab::class) {
-                        scope.launch { tab.onReselect(navigator) }
-                    } else {
-                        tabNavigator.current = tab
-                    }
-                },
+                onClick = onClick,
             )
-            val navItems = TABS.fastFilter { it.isEnabled() }.map { navItem(it) }
-                .ifEmpty { TABS.map { navItem(it) } }
-            val selectedNavKey = tabNavigator.current.key
-            // KMK -->
+
+            val navItems = listOf(
+                navItem(HomeTab, label = stringResource(KMR.strings.tab_home)),
+                navItem(HistoryTab, label = stringResource(MR.strings.label_recent_manga)),
+                navItem(
+                    LibraryTab,
+                    label = stringResource(KMR.strings.quick_favorites),
+                    icon = { Icon(Icons.Filled.Favorite, contentDescription = null) },
+                ),
+                navItem(
+                    BrowseTab,
+                    label = stringResource(MR.strings.browse),
+                    icon = { Icon(Icons.Outlined.Explore, contentDescription = null) },
+                    onClick = {
+                        selectedNavKey = BrowseTab.key
+                        if (tabNavigator.current != BrowseTab) tabNavigator.current = BrowseTab
+                        BrowseTab.showSources()
+                    },
+                ),
+                MihoriNavItem(
+                    key = "feed",
+                    label = stringResource(SYMR.strings.feed),
+                    icon = { Icon(Icons.Outlined.RssFeed, contentDescription = null) },
+                    badge = badges[UpdatesTab.key],
+                    badgeDescription = pluralStringResource(
+                        MR.plurals.notification_chapters_generic,
+                        count = badges[UpdatesTab.key] ?: 0,
+                        badges[UpdatesTab.key] ?: 0,
+                    ),
+                    enabled = true,
+                    onClick = {
+                        selectedNavKey = "feed"
+                        if (tabNavigator.current != BrowseTab) tabNavigator.current = BrowseTab
+                        BrowseTab.showFeed()
+                    },
+                ),
+            )
+            val lastHistory by produceState<HistoryWithRelations?>(initialValue = null) {
+                value = Injekt.get<HistoryRepository>().getLastHistory()
+            }
             LaunchedEffect(tabNavigator.current) {
+                if (tabNavigator.current != BrowseTab) {
+                    selectedNavKey = tabNavigator.current.key
+                }
                 Injekt.get<UiPreferences>().lastSelectedTab.set(tabNavigator.current.key)
             }
             // KMK <--
@@ -184,6 +245,12 @@ object HomeScreen : Screen() {
                                     items = navItems,
                                     selectedKey = selectedNavKey,
                                     showLabels = alwaysShowLabel,
+                                    profileAvatar = {
+                                        MihoriProfileAvatar(
+                                            coverData = lastHistory?.coverData,
+                                            onClick = { navigator.push(ProfileSettingsScreen()) },
+                                        )
+                                    },
                                 )
                                 // KMK <--
                             }

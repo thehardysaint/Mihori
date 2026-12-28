@@ -2,7 +2,11 @@ package eu.kanade.tachiyomi.ui.setting.track
 
 import android.net.Uri
 import androidx.lifecycle.lifecycleScope
+import eu.kanade.tachiyomi.data.track.Tracker
+import eu.kanade.tachiyomi.util.system.toast
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import tachiyomi.i18n.kmk.KMR
 
 class TrackLoginActivity : BaseOAuthLoginActivity() {
 
@@ -20,6 +24,7 @@ class TrackLoginActivity : BaseOAuthLoginActivity() {
             }
             .orEmpty()
 
+        // KMK -->
         lifecycleScope.launch {
             try {
                 when (uri.host) {
@@ -27,16 +32,22 @@ class TrackLoginActivity : BaseOAuthLoginActivity() {
                     "bangumi-auth" -> handleBangumi(data["code"])
                     "myanimelist-auth" -> handleMyAnimeList(data["code"])
                     "shikimori-auth" -> handleShikimori(data["code"])
+                    else -> throw IllegalArgumentException("Unknown tracker redirect: ${uri.host}")
                 }
-            } finally {
+                returnToSettings()
+            } catch (e: Throwable) {
+                if (e is CancellationException) throw e
+                toast(KMR.strings.login_failed)
                 returnToSettings()
             }
         }
+        // KMK <--
     }
 
     private suspend fun handleAniList(accessToken: String?) {
         if (accessToken != null) {
             trackerManager.aniList.login(accessToken)
+            ensureLoggedIn(trackerManager.aniList)
         } else {
             trackerManager.aniList.logout()
         }
@@ -45,6 +56,7 @@ class TrackLoginActivity : BaseOAuthLoginActivity() {
     private suspend fun handleBangumi(code: String?) {
         if (code != null) {
             trackerManager.bangumi.login(code)
+            ensureLoggedIn(trackerManager.bangumi)
         } else {
             trackerManager.bangumi.logout()
         }
@@ -53,6 +65,7 @@ class TrackLoginActivity : BaseOAuthLoginActivity() {
     private suspend fun handleMyAnimeList(code: String?) {
         if (code != null) {
             trackerManager.myAnimeList.login(code)
+            ensureLoggedIn(trackerManager.myAnimeList)
         } else {
             trackerManager.myAnimeList.logout()
         }
@@ -61,8 +74,15 @@ class TrackLoginActivity : BaseOAuthLoginActivity() {
     private suspend fun handleShikimori(code: String?) {
         if (code != null) {
             trackerManager.shikimori.login(code)
+            ensureLoggedIn(trackerManager.shikimori)
         } else {
             trackerManager.shikimori.logout()
         }
     }
+
+    // KMK -->
+    private fun ensureLoggedIn(tracker: Tracker) {
+        check(tracker.isLoggedIn) { "Tracker login failed" }
+    }
+    // KMK <--
 }

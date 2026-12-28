@@ -229,9 +229,12 @@ class MainActivity : BaseActivity() {
 
         // KMK -->
         // Relaunching from the launcher resets the task and drops the reader. If a reading
-        // session was in progress (not deliberately exited), reopen it right away.
+        // session was in progress (not deliberately exited), reopen it right away. Only do so
+        // when the reader is not already open, so a normal launch always shows Home and never
+        // strands the user inside the reader.
         if (isLaunch && intent?.action == Intent.ACTION_MAIN &&
-            intent.hasCategory(Intent.CATEGORY_LAUNCHER)
+            intent.hasCategory(Intent.CATEGORY_LAUNCHER) &&
+            !isReaderForeground()
         ) {
             val readerPreferences = runCatching { Injekt.get<ReaderPreferences>() }.getOrNull()
             val lastMangaId = readerPreferences?.lastReadingMangaId?.get() ?: -1L
@@ -830,6 +833,21 @@ class MainActivity : BaseActivity() {
         return (scheme == "tachiyomi" && data?.host == "add-repo") ||
             (scheme == "mihon" && data?.host == "extension-store")
     }
+
+    // KMK -->
+    /**
+     * Whether the reader activity is currently on screen. Used to avoid re-opening the reader
+     * when the launcher relaunches MainActivity while a reading session is already live.
+     */
+    private fun isReaderForeground(): Boolean {
+        return runCatching {
+            val am = getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+            am.getAppTasks().any { task ->
+                task.baseActivity?.className?.endsWith("ReaderActivity") == true
+            }
+        }.getOrDefault(false)
+    }
+    // KMK <--
 
     companion object {
         const val INTENT_SEARCH = "eu.kanade.tachiyomi.SEARCH"
