@@ -428,6 +428,10 @@
     <string name="pref_show_library_button">Show Library tab</string>
     <string name="pref_show_browse_button">Show Browse tab</string>
     <string name="pref_show_more_button">Show More tab</string>
+    <string name="source_order_done">Done</string>
+    <string name="source_order_manual">Manual</string>
+    <string name="source_order_az">A to Z</string>
+    <string name="source_order_sort_by">SORT SOURCES BY</string>
     <string name="source_not_installed_hint">This source extension isn\'t installed. Install it from Browse to open this entry.</string>
     <string name="details_page_style">Details page style</string>
     <string name="details_style_modern">Modern</string>
