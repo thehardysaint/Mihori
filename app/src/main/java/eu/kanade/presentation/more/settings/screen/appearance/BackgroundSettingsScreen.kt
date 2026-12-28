@@ -134,7 +134,7 @@ class BackgroundSettingsScreen : Screen() {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(220.dp)
+                            .height(260.dp)
                             .clip(RoundedCornerShape(16.dp)),
                     ) {
                         key(refresh) {
@@ -488,6 +488,15 @@ private fun SettingSlider(
             onValueChange = { onChange(it.toInt()) },
             valueRange = valueRange,
             steps = steps,
+            // KMK -->
+            colors = androidx.compose.material3.SliderDefaults.colors(
+                thumbColor = MaterialTheme.colorScheme.onSurface,
+                activeTrackColor = MaterialTheme.colorScheme.onSurface,
+                inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                activeTickColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.4f),
+                inactiveTickColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.3f),
+            ),
+            // KMK <--
         )
     }
 }
