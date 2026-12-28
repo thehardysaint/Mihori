@@ -1,5 +1,6 @@
 package eu.kanade.presentation.manga.components
 
+import android.os.Build
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -142,6 +143,7 @@ fun MangaInfoBox(
     // KMK -->
     val usePanoramaCover by Injekt.get<UiPreferences>().usePanoramaCoverMangaInfo.collectAsState()
     val topAlignCover by Injekt.get<UiPreferences>().topAlignCover.collectAsState()
+    val supportsBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     // KMK <--
     Box(modifier = modifier) {
         // Backdrop
@@ -177,10 +179,11 @@ fun MangaInfoBox(
                 }
                 // KMK -->
                 .background(MaterialTheme.colorScheme.surfaceTint.copy(alpha = 0.4f))
-                .blur(7.dp)
+                // Blur needs Android 12+; on older versions the backdrop is drawn sharp, so use a lower alpha instead.
+                .then(if (supportsBlur) Modifier.blur(7.dp) else Modifier)
                 // .blur(4.dp)
                 // KMK <--
-                .alpha(0.2f),
+                .alpha(if (supportsBlur) 0.2f else 0.12f),
         )
 
         // Manga & source info
