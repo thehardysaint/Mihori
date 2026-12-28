@@ -407,6 +407,9 @@
     <string name="languages_filter_count">Languages: %1$d</string>
     <string name="nsfw_shown">18+ shown</string>
     <string name="nsfw_hidden">18+ hidden</string>
+    <string name="pref_frosted_chrome">Frosted blur effects</string>
+    <string name="pref_frosted_chrome_summary">Translucent blurred bars and artwork. Turn off on low-end devices for smoother scrolling.</string>
+    <string name="pref_compact_chapter_rows">Compact chapter rows</string>
     <string name="source_not_installed_hint">This source extension isn\'t installed. Install it from Browse to open this entry.</string>
     <string name="details_page_style">Details page style</string>
     <string name="details_style_modern">Modern</string>

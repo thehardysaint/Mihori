@@ -148,6 +148,9 @@ fun ModernMangaInfoHeader(
 ) {
     val usePanoramaCover by Injekt.get<UiPreferences>().usePanoramaCoverMangaInfo.collectAsState()
     val topAlignCover by Injekt.get<UiPreferences>().topAlignCover.collectAsState()
+    // KMK -->
+    val frostedChrome by Injekt.get<UiPreferences>().frostedChrome.collectAsState()
+    // KMK <--
 
     Box(modifier = modifier) {
         val backdropColors = listOf(
@@ -180,8 +183,8 @@ fun ModernMangaInfoHeader(
                 }
                 .background(MaterialTheme.colorScheme.surfaceTint.copy(alpha = 0.4f))
                 // KMK -->
-                .blur(16.dp)
-                .alpha(0.45f),
+                .blur(if (frostedChrome) 16.dp else 12.dp)
+                .alpha(if (frostedChrome) 0.45f else 0.35f),
             // KMK <--
         )
 

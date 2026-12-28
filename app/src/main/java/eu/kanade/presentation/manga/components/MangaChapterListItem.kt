@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import eu.kanade.domain.ui.UiPreferences
 import eu.kanade.tachiyomi.data.download.model.Download
 import me.saket.swipe.SwipeableActionsBox
 import tachiyomi.domain.library.service.LibraryPreferences
@@ -44,7 +45,10 @@ import tachiyomi.i18n.MR
 import tachiyomi.presentation.core.components.material.DISABLED_ALPHA
 import tachiyomi.presentation.core.components.material.SECONDARY_ALPHA
 import tachiyomi.presentation.core.i18n.stringResource
+import tachiyomi.presentation.core.util.collectAsState
 import tachiyomi.presentation.core.util.selectedBackground
+import uy.kohesive.injekt.Injekt
+import uy.kohesive.injekt.api.get
 
 @Composable
 fun MangaChapterListItem(
@@ -71,6 +75,10 @@ fun MangaChapterListItem(
 ) {
     // KMK -->
     val swipeBackground = MaterialTheme.colorScheme.primaryContainer
+    val compactChapterRows by Injekt.get<UiPreferences>()
+        .compactChapterRows
+        .collectAsState()
+    // KMK <--
     val swipeStart = remember(chapterSwipeStartAction, read, bookmark, downloadStateProvider()) {
         // KMK <--
         getSwipeAction(
@@ -109,11 +117,15 @@ fun MangaChapterListItem(
                     onClick = onClick,
                     onLongClick = onLongClick,
                 )
-                .padding(start = 16.dp, top = 12.dp, end = 8.dp, bottom = 12.dp),
+                // KMK -->
+                .padding(start = 16.dp, top = if (compactChapterRows) 8.dp else 12.dp, end = 8.dp, bottom = if (compactChapterRows) 8.dp else 12.dp),
+            // KMK <--
         ) {
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                // KMK -->
+                verticalArrangement = Arrangement.spacedBy(if (compactChapterRows) 2.dp else 6.dp),
+                // KMK <--
             ) {
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(2.dp),
