@@ -127,6 +127,9 @@ class UiPreferences(
     val showNavBrowse: Preference<Boolean> = preferenceStore.getBoolean("pref_show_browse_button", true)
 
     val showNavMore: Preference<Boolean> = preferenceStore.getBoolean("pref_show_more_button", true)
+
+    /** Key of the last selected bottom tab, restored after a process restart. */
+    val lastSelectedTab: Preference<String> = preferenceStore.getString("last_selected_tab", "")
     // KMK <--
 
     // SY <--

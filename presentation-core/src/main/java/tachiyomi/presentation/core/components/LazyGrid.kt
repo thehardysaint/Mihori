@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
@@ -18,7 +19,9 @@ import androidx.compose.ui.unit.dp
 fun FastScrollLazyVerticalGrid(
     columns: GridCells,
     modifier: Modifier = Modifier,
-    state: LazyGridState = rememberLazyGridState(),
+    // KMK -->
+    state: LazyGridState = rememberSaveable(saver = LazyGridState.Saver) { LazyGridState() },
+    // KMK <--
     thumbAllowed: () -> Boolean = { true },
     thumbColor: Color = MaterialTheme.colorScheme.primary,
     contentPadding: PaddingValues = PaddingValues(0.dp),

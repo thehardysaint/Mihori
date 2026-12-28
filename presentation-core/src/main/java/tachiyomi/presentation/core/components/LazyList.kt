@@ -9,6 +9,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -22,7 +23,10 @@ import tachiyomi.presentation.core.util.drawVerticalScrollbar
 @Composable
 fun ScrollbarLazyColumn(
     modifier: Modifier = Modifier,
-    state: LazyListState = rememberLazyListState(),
+    // KMK -->
+    // Saveable so scroll positions survive process death (background kill by the system).
+    state: LazyListState = rememberSaveable(saver = LazyListState.Saver) { LazyListState() },
+    // KMK <--
     contentPadding: PaddingValues = PaddingValues(0.dp),
     reverseLayout: Boolean = false,
     verticalArrangement: Arrangement.Vertical =
@@ -59,7 +63,9 @@ fun ScrollbarLazyColumn(
 @Composable
 fun FastScrollLazyColumn(
     modifier: Modifier = Modifier,
-    state: LazyListState = rememberLazyListState(),
+    // KMK -->
+    state: LazyListState = rememberSaveable(saver = LazyListState.Saver) { LazyListState() },
+    // KMK <--
     contentPadding: PaddingValues = PaddingValues(0.dp),
     reverseLayout: Boolean = false,
     verticalArrangement: Arrangement.Vertical =
