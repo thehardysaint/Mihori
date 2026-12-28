@@ -108,6 +108,8 @@ data object HistoryTab : Tab {
             onFilterClicked = screenModel::showFilterDialog,
             hasActiveFilters = state.hasActiveFilters,
             usePanoramaCover = usePanoramaCover,
+            // KMK -->
+            onClickStatistics = { navigator.push(eu.kanade.tachiyomi.ui.stats.StatsScreen()) },
             // KMK <--
         )
 
