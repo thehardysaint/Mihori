@@ -105,12 +105,21 @@ jobs:
           echo "VERSION_TAG=$version_tag" >> $GITHUB_OUTPUT
           echo "COMMIT_COUNT=$commit_count"
           echo "COMMIT_COUNT=$commit_count" >> $GITHUB_OUTPUT
-          apk=app/build/outputs/apk/preview/app-universal-preview${{ steps.signed_filename.outputs.SIGNED_TRAIL }}.apk
-          if [ ! -f "$apk" ]; then
+          # Fork naming is Mihori-universal-v<version>.apk (see app/build.gradle.kts)
+          shopt -s nullglob
+          signed=(app/build/outputs/apk/preview/*-universal*-signed.apk)
+          unsigned=(app/build/outputs/apk/preview/*-universal*.apk)
+          if [ ${#signed[@]} -gt 0 ]; then
+            apk=${signed[0]}
+          elif [ ${#unsigned[@]} -gt 0 ]; then
             # Signing secrets are not available (e.g. fork PRs), so use the debug-signed preview build.
-            echo "Signed APK not found, falling back to the unsigned preview build"
-            apk=app/build/outputs/apk/preview/app-universal-preview.apk
+            apk=${unsigned[0]}
+          else
+            echo "No universal preview APK found:"
+            ls -R app/build/outputs/apk/preview || true
+            exit 1
           fi
+          echo "Using $apk"
           mv "$apk" Mihori-$version_tag-r$commit_count.apk
 
       - name: Upload APK
