@@ -48,6 +48,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
+import tachiyomi.core.common.preference.Preference
 import java.io.File
 import kotlin.math.PI
 import kotlin.math.cos
@@ -68,27 +69,35 @@ fun MihoriAppBackground(
     modifier: Modifier = Modifier,
     parallaxOffset: () -> Offset = { Offset.Zero },
 ) {
-    val type = preferences.type.get()
+    // KMK -->
+    // Observe every setting unconditionally so changes apply live, without an app restart.
+    val type = preferences.type.observe()
+    val color = preferences.color.observe()
+    val gradientStart = preferences.gradientStart.observe()
+    val gradientEnd = preferences.gradientEnd.observe()
+    val gradientAngle = preferences.gradientAngle.observe()
+    val imagePath = preferences.imagePath.observe()
+    val dim = preferences.dim.observe() / 100f
+    val opacity = preferences.opacity.observe() / 100f
+    val brightness = preferences.brightness.observe() / 100f
+    val saturation = preferences.saturation.observe() / 100f
+    val blur = preferences.blur.observe()
+    val readability = preferences.readability.observe()
+    val zoom = preferences.zoom.observe() / 100f
+    val offsetX = preferences.positionX.observe() / 100f
+    val offsetY = preferences.positionY.observe() / 100f
+    val fit = preferences.fit.observe()
+    val parallaxEnabled = preferences.parallax.observe()
+    val animated = preferences.animateGif.observe()
+    val speed = preferences.gifSpeed.observe() / 100f
     if (type == BackgroundType.NONE) return
+    // KMK <--
 
     val context = LocalContext.current
-    val dim = preferences.dim.get() / 100f
-    val opacity = preferences.opacity.get() / 100f
-    val brightness = preferences.brightness.get() / 100f
-    val saturation = preferences.saturation.get() / 100f
-    val blur = preferences.blur.get()
-    val readability = preferences.readability.get()
-    val zoom = preferences.zoom.get() / 100f
-    val offsetX = preferences.positionX.get() / 100f
-    val offsetY = preferences.positionY.get() / 100f
-    val fit = preferences.fit.get()
-    val parallaxEnabled = preferences.parallax.get()
-    val file = preferences.imagePath.get().takeIf { it.isNotBlank() }?.let(::File)?.takeIf { it.isFile }
+    val file = imagePath.takeIf { it.isNotBlank() }?.let(::File)?.takeIf { it.isFile }
 
     val playing = rememberIsResumed()
     val powerSave = rememberPowerSaveMode()
-    val animated = preferences.animateGif.get()
-    val speed = preferences.gifSpeed.get() / 100f
 
     Box(
         modifier = modifier
@@ -107,7 +116,7 @@ fun MihoriAppBackground(
             BackgroundType.COLOR -> Box(
                 Modifier
                     .fillMaxSize()
-                    .background(Color(preferences.color.get())),
+                    .background(Color(color)),
             )
             BackgroundType.GRADIENT -> Box(
                 Modifier
@@ -115,11 +124,11 @@ fun MihoriAppBackground(
                     .background(
                         Brush.linearGradient(
                             colors = listOf(
-                                Color(preferences.gradientStart.get()),
-                                Color(preferences.gradientEnd.get()),
+                                Color(gradientStart),
+                                Color(gradientEnd),
                             ),
                             start = Offset.Zero,
-                            end = gradientEnd(preferences.gradientAngle.get()),
+                            end = gradientEnd(gradientAngle),
                         ),
                     ),
             )
@@ -302,6 +311,17 @@ fun ColorScheme.withBackgroundAlpha(alpha: Float): ColorScheme {
         surfaceContainerHighest = surfaceContainerHighest.copy(alpha = a),
     )
 }
+
+// KMK -->
+/** Live value of a preference: recomposes when the setting changes, no restart needed. */
+@Composable
+private fun <T> Preference<T>.observe(): T {
+    val state by produceState(initialValue = get()) {
+        changes().collect { value = it }
+    }
+    return state
+}
+// KMK <--
 
 @Composable
 private fun rememberIsResumed(): Boolean {

@@ -60,6 +60,7 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import eu.kanade.domain.ui.UiPreferences
+import eu.kanade.domain.ui.model.DetailsPageStyle
 import eu.kanade.presentation.mihon.components.MihoriCard
 import eu.kanade.presentation.mihon.components.MihoriChip
 import eu.kanade.presentation.util.formatChapterNumber
@@ -145,11 +146,149 @@ fun ModernMangaInfoHeader(
     coverRatio: MutableFloatState,
     parallaxOffset: () -> Float,
     modifier: Modifier = Modifier,
+    // KMK -->
+    variant: DetailsPageStyle = DetailsPageStyle.MODERN,
+    // KMK <--
 ) {
     val usePanoramaCover by Injekt.get<UiPreferences>().usePanoramaCoverMangaInfo.collectAsState()
     val topAlignCover by Injekt.get<UiPreferences>().topAlignCover.collectAsState()
     // KMK -->
     val frostedChrome by Injekt.get<UiPreferences>().frostedChrome.collectAsState()
+    // KMK <--
+
+    // KMK -->
+    when (variant) {
+        DetailsPageStyle.HERO -> {
+            Box(modifier = modifier) {
+                val backdropColors = listOf(
+                    Color.Transparent,
+                    MaterialTheme.colorScheme.background,
+                )
+                AsyncImage(
+                    model = ImageRequest.Builder(LocalContext.current)
+                        .data(manga)
+                        .build(),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    onSuccess = { result ->
+                        val image = result.result.image
+                        coverRatio.floatValue = image.height.toFloat() / image.width
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(320.dp)
+                        .graphicsLayer {
+                            translationY = parallaxOffset()
+                        }
+                        .drawWithContent {
+                            drawContent()
+                            drawRect(
+                                brush = Brush.verticalGradient(
+                                    colors = backdropColors,
+                                    startY = size.height * 0.35f,
+                                ),
+                            )
+                        }
+                        .background(MaterialTheme.colorScheme.surfaceTint.copy(alpha = 0.4f))
+                        .blur(if (frostedChrome) 16.dp else 12.dp)
+                        .alpha(if (frostedChrome) 0.45f else 0.35f),
+                )
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = appBarPadding + 24.dp, start = 16.dp, end = 16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Box(modifier = Modifier.shadow(12.dp, RoundedCornerShape(16.dp))) {
+                        MangaCover.Book(
+                            modifier = Modifier.sizeIn(maxWidth = 140.dp),
+                            data = ImageRequest.Builder(LocalContext.current)
+                                .data(manga)
+                                .crossfade(true)
+                                .build(),
+                            contentDescription = stringResource(MR.strings.manga_cover),
+                            onClick = onCoverClick,
+                            shape = RoundedCornerShape(16.dp),
+                            onCoverLoaded = { mangaCover, result ->
+                                val image = result.result.image
+                                coverRatio.floatValue = image.height.toFloat() / image.width
+                                onCoverLoaded(mangaCover)
+                            },
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                    MangaContentInfo(
+                        title = manga.title,
+                        author = manga.author,
+                        artist = manga.artist,
+                        status = manga.status,
+                        sourceName = sourceName,
+                        isStubSource = isStubSource,
+                        isSourceIncognito = isSourceIncognito,
+                        doSearch = doSearch,
+                        librarySearch = librarySearch,
+                        onSourceClick = onSourceClick,
+                        modernPills = true,
+                        extraPillLabel = yearOf(meta),
+                    )
+                }
+            }
+            return
+        }
+        DetailsPageStyle.DETAILED -> {
+            // KMK -->
+            val detailedBackground = MaterialTheme.colorScheme.background
+            // KMK <--
+            Column(modifier = modifier) {
+                AsyncImage(
+                    model = ImageRequest.Builder(LocalContext.current)
+                        .data(manga)
+                        .crossfade(true)
+                        .build(),
+                    contentDescription = stringResource(MR.strings.manga_cover),
+                    contentScale = ContentScale.Crop,
+                    onSuccess = { result ->
+                        val image = result.result.image
+                        coverRatio.floatValue = image.height.toFloat() / image.width
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(240.dp)
+                        .clickable(onClick = onCoverClick)
+                        .drawWithContent {
+                            drawContent()
+                            drawRect(
+                                brush = Brush.verticalGradient(
+                                    colors = listOf(
+                                        Color.Transparent,
+                                        detailedBackground,
+                                    ),
+                                    startY = size.height * 0.45f,
+                                ),
+                            )
+                        },
+                )
+                Column(modifier = Modifier.padding(16.dp)) {
+                    MangaContentInfo(
+                        title = manga.title,
+                        author = manga.author,
+                        artist = manga.artist,
+                        status = manga.status,
+                        sourceName = sourceName,
+                        isStubSource = isStubSource,
+                        isSourceIncognito = isSourceIncognito,
+                        doSearch = doSearch,
+                        librarySearch = librarySearch,
+                        onSourceClick = onSourceClick,
+                        modernPills = true,
+                        extraPillLabel = yearOf(meta),
+                    )
+                }
+            }
+            return
+        }
+        else -> Unit
+    }
     // KMK <--
 
     Box(modifier = modifier) {

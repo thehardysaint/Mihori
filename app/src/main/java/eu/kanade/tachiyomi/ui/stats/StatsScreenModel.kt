@@ -12,6 +12,7 @@ import eu.kanade.tachiyomi.data.track.TrackerManager
 import eu.kanade.tachiyomi.source.model.SManga
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
@@ -39,6 +40,9 @@ class StatsScreenModel(
     // SY -->
     private val getReadMangaNotInLibraryView: GetReadMangaNotInLibraryView = Injekt.get(),
     // SY <--
+    // KMK -->
+    private val historyRepository: tachiyomi.domain.history.repository.HistoryRepository = Injekt.get(),
+    // KMK <--
 ) : StateScreenModel<StatsScreenState>(StatsScreenState.Loading) {
 
     private val loggedInTrackers by lazy { trackerManager.loggedInTrackers() }
@@ -92,18 +96,83 @@ class StatsScreenModel(
                 trackerCount = loggedInTrackers.size,
             )
 
+            // KMK -->
+            val readingStatData = buildReadingStats(distinctLibraryManga)
+            // KMK <--
+
             mutableState.update {
                 StatsScreenState.Success(
                     overview = overviewStatData,
                     titles = titlesStatData,
                     chapters = chaptersStatData,
                     trackers = trackersStatData,
+                    // KMK -->
+                    reading = readingStatData,
+                    // KMK <--
                 )
             }
             // SY -->
         }.launchIn(screenModelScope)
         // SY <--
     }
+
+    // KMK -->
+    private suspend fun buildReadingStats(libraryManga: List<LibraryManga>): StatsData.Reading {
+        val histories = runCatching {
+            historyRepository.getHistory("", false, false, false).first()
+        }.getOrDefault(emptyList())
+        val zone = java.time.ZoneId.systemDefault()
+        fun dateOf(entry: tachiyomi.domain.history.model.HistoryWithRelations) =
+            entry.readAt?.let { java.time.Instant.ofEpochMilli(it.time).atZone(zone).toLocalDate() }
+        val byDay = histories.mapNotNull { entry -> dateOf(entry)?.let { it to entry } }
+            .groupBy({ it.first }, { it.second })
+        val today = java.time.LocalDate.now()
+        val daily = (29 downTo 0).map { offset ->
+            val date = today.minusDays(offset.toLong())
+            val entries = byDay[date].orEmpty()
+            StatsData.DayStat(
+                dateEpochDay = date.toEpochDay(),
+                durationMs = entries.sumOf { it.readDuration },
+                sessions = entries.size,
+            )
+        }
+        var streak = 0
+        var cursor = today
+        if (cursor !in byDay) cursor = cursor.minusDays(1)
+        while (cursor in byDay) {
+            streak++
+            cursor = cursor.minusDays(1)
+        }
+        val hourly = IntArray(24)
+        histories.forEach { entry ->
+            entry.readAt?.let {
+                hourly[java.time.Instant.ofEpochMilli(it.time).atZone(zone).hour]++
+            }
+        }
+        val topMangas = histories.groupBy { it.mangaId }.values
+            .map { entries ->
+                val first = entries.first()
+                StatsData.TopManga(
+                    title = first.title,
+                    coverData = first.coverData,
+                    durationMs = entries.sumOf { it.readDuration },
+                    chaptersRead = entries.size,
+                )
+            }
+            .sortedByDescending { it.durationMs }
+            .take(10)
+        return StatsData.Reading(
+            totalDurationMs = histories.sumOf { it.readDuration },
+            activeDays = byDay.size,
+            sessions = histories.size,
+            works = histories.map { it.mangaId }.distinct().size,
+            streakDays = streak,
+            daily = daily,
+            hourlyCounts = hourly.toList(),
+            topMangas = topMangas,
+        )
+    }
+    // KMK <--
 
     private fun getGlobalUpdateItemCount(libraryManga: List<LibraryManga>): Int {
         val includedCategories = preferences.updateCategories.get().map { it.toLong() }.toSet()

@@ -54,15 +54,9 @@ class ExtensionInstallerPreference(
 
     override fun get(): ExtensionInstaller {
         // KMK -->
-        // Sandboxed installs are the default; the installer choice only matters when they're off.
-        if (sandboxExtensions.get()) return ExtensionInstaller.PRIVATE
+        // Extensions are always installed privately (sandboxed); there is no chooser anymore.
+        return ExtensionInstaller.PRIVATE
         // KMK <--
-        val value = basePref.get()
-        val checkedValue = check(value)
-        if (value != checkedValue) {
-            basePref.set(checkedValue)
-        }
-        return checkedValue
     }
 
     override fun set(value: ExtensionInstaller) {

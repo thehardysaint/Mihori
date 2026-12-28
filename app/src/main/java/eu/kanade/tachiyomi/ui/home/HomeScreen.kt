@@ -44,6 +44,7 @@ import eu.kanade.tachiyomi.ui.manga.MangaScreen
 import eu.kanade.tachiyomi.ui.more.MoreTab
 import eu.kanade.tachiyomi.ui.setting.SettingsScreen
 import eu.kanade.tachiyomi.ui.updates.UpdatesTab
+import eu.kanade.tachiyomi.util.system.animatorDurationScale
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
@@ -73,6 +74,9 @@ object HomeScreen : Screen() {
     private const val TabNavigatorKey = "HomeTabs"
 
     private val TABS = listOf(
+        // KMK -->
+        HomeTab,
+        // KMK <--
         LibraryTab,
         UpdatesTab,
         HistoryTab,
@@ -104,8 +108,13 @@ object HomeScreen : Screen() {
             }.collectLatest { value = it }
         }
 
+        // KMK -->
+        val savedTabKey = remember { Injekt.get<UiPreferences>().lastSelectedTab.get() }
+        val initialTab = TABS.firstOrNull { it.key == savedTabKey && it.isEnabled() }
+            ?: TABS.firstOrNull { it.isEnabled() }
+            ?: LibraryTab
         TabNavigator(
-            tab = LibraryTab,
+            tab = initialTab,
             key = TabNavigatorKey,
         ) { tabNavigator ->
             // KMK -->
@@ -138,7 +147,13 @@ object HomeScreen : Screen() {
                 },
             )
             val navItems = TABS.fastFilter { it.isEnabled() }.map { navItem(it) }
+                .ifEmpty { TABS.map { navItem(it) } }
             val selectedNavKey = tabNavigator.current.key
+            // KMK -->
+            LaunchedEffect(tabNavigator.current) {
+                Injekt.get<UiPreferences>().lastSelectedTab.set(tabNavigator.current.key)
+            }
+            // KMK <--
             // KMK <--
             // Provide usable navigator to content screen
             CompositionLocalProvider(LocalNavigator provides navigator) {
@@ -181,11 +196,18 @@ object HomeScreen : Screen() {
                             .padding(contentPadding)
                             .consumeWindowInsets(contentPadding),
                     ) {
+                        // KMK -->
+                        val tabFadeDuration = (
+                            TabFadeDuration *
+                                androidx.compose.ui.platform.LocalContext.current
+                                    .animatorDurationScale
+                            ).toInt()
+                        // KMK <--
                         AnimatedContent(
                             targetState = tabNavigator.current,
                             transitionSpec = {
-                                materialFadeThroughIn(initialScale = 1f, durationMillis = TabFadeDuration) togetherWith
-                                    materialFadeThroughOut(durationMillis = TabFadeDuration)
+                                materialFadeThroughIn(initialScale = 1f, durationMillis = tabFadeDuration) togetherWith
+                                    materialFadeThroughOut(durationMillis = tabFadeDuration)
                             },
                             label = "tabContent",
                             contentKey = { it.key },

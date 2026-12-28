@@ -1,5 +1,7 @@
 package eu.kanade.presentation.more.stats.data
 
+import tachiyomi.domain.manga.model.MangaCover
+
 sealed interface StatsData {
 
     data class Overview(
@@ -25,4 +27,30 @@ sealed interface StatsData {
         val meanScore: Double,
         val trackerCount: Int,
     ) : StatsData
+
+    // KMK -->
+    data class Reading(
+        val totalDurationMs: Long,
+        val activeDays: Int,
+        val sessions: Int,
+        val works: Int,
+        val streakDays: Int,
+        val daily: List<DayStat>,
+        val hourlyCounts: List<Int>,
+        val topMangas: List<TopManga>,
+    ) : StatsData
+
+    data class DayStat(
+        val dateEpochDay: Long,
+        val durationMs: Long,
+        val sessions: Int,
+    )
+
+    data class TopManga(
+        val title: String,
+        val coverData: MangaCover,
+        val durationMs: Long,
+        val chaptersRead: Int,
+    )
+    // KMK <--
 }

@@ -1,8 +1,16 @@
 package eu.kanade.presentation.updates
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.FilterList
@@ -13,6 +21,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,12 +30,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastAll
 import androidx.compose.ui.util.fastAny
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
 import eu.kanade.presentation.manga.components.ChapterDownloadAction
 import eu.kanade.presentation.manga.components.MangaBottomActionMenu
+import eu.kanade.presentation.manga.components.MangaCover
+import eu.kanade.presentation.mihon.components.MihoriBadge
+import eu.kanade.presentation.mihon.components.MihoriShapes
 import eu.kanade.tachiyomi.data.download.model.Download
 import eu.kanade.tachiyomi.ui.updates.UpdatesItem
 import eu.kanade.tachiyomi.ui.updates.UpdatesScreenModel
@@ -136,6 +150,51 @@ fun UpdateScreen(
                     FastScrollLazyColumn(
                         contentPadding = contentPadding,
                     ) {
+                        // KMK -->
+                        item(key = "updates-carousel") {
+                            val carousel = remember(uiModels) {
+                                uiModels.filterIsInstance<UpdatesUiModel.Item>()
+                                    .groupBy { it.item.update.mangaId }
+                                    .values
+                                    .map { group -> group.first().item to group.size }
+                            }
+                            if (carousel.isNotEmpty()) {
+                                LazyRow(
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                                ) {
+                                    items(carousel, key = { "carousel-${it.first.update.mangaId}" }) { (entry, count) ->
+                                        Column(modifier = Modifier.width(120.dp)) {
+                                            Box {
+                                                MangaCover.Book(
+                                                    modifier = Modifier
+                                                        .width(120.dp)
+                                                        .clickable { onClickCover(entry) },
+                                                    data = entry.update.coverData,
+                                                    shape = MihoriShapes.Tile,
+                                                )
+                                                MihoriBadge(
+                                                    count = count,
+                                                    accent = true,
+                                                    modifier = Modifier
+                                                        .align(androidx.compose.ui.Alignment.TopEnd)
+                                                        .padding(6.dp),
+                                                )
+                                            }
+                                            Text(
+                                                text = entry.update.mangaTitle,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = MaterialTheme.colorScheme.onSurface,
+                                                maxLines = 2,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.padding(top = 6.dp),
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        // KMK <--
                         updatesLastUpdatedItem(lastUpdated)
 
                         updatesUiItems(

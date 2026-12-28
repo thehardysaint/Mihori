@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionContext
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -55,16 +56,49 @@ inline fun ComponentActivity.setComposeContent(
             val backgroundPreferences = remember {
                 runCatching { Injekt.get<BackgroundPreferences>() }.getOrNull()
             }
-            val backgroundType = backgroundPreferences?.type?.get() ?: BackgroundType.NONE
-            val backgroundScope = backgroundPreferences?.scope?.get() ?: BackgroundScope.ALL
+            // KMK -->
+            // Observe settings live so picking a background applies immediately, no restart.
+            val backgroundType by androidx.compose.runtime.produceState(
+                initialValue = backgroundPreferences?.type?.get() ?: BackgroundType.NONE,
+                backgroundPreferences,
+            ) {
+                backgroundPreferences?.type?.changes()?.collect { value = it }
+            }
+            val backgroundScope by androidx.compose.runtime.produceState(
+                initialValue = backgroundPreferences?.scope?.get() ?: BackgroundScope.ALL,
+                backgroundPreferences,
+            ) {
+                backgroundPreferences?.scope?.changes()?.collect { value = it }
+            }
             // "Tabs only" hides the background on pushed screens (the caller tracks that).
             val hasBackground = backgroundPreferences != null &&
                 backgroundType != BackgroundType.NONE &&
                 (backgroundScope == BackgroundScope.ALL || backgroundVisible())
-            val cardOpacity = (backgroundPreferences?.cardOpacity?.get() ?: 100) / 100f
-            val topBarAlpha = (backgroundPreferences?.topBarOpacity?.get() ?: 100) / 100f
-            val bottomBarAlpha = (backgroundPreferences?.bottomBarOpacity?.get() ?: 100) / 100f
-            val parallaxEnabled = backgroundPreferences?.parallax?.get() == true
+            val cardOpacity by androidx.compose.runtime.produceState(
+                initialValue = (backgroundPreferences?.cardOpacity?.get() ?: 100) / 100f,
+                backgroundPreferences,
+            ) {
+                backgroundPreferences?.cardOpacity?.changes()?.collect { value = it / 100f }
+            }
+            val topBarAlpha by androidx.compose.runtime.produceState(
+                initialValue = (backgroundPreferences?.topBarOpacity?.get() ?: 100) / 100f,
+                backgroundPreferences,
+            ) {
+                backgroundPreferences?.topBarOpacity?.changes()?.collect { value = it / 100f }
+            }
+            val bottomBarAlpha by androidx.compose.runtime.produceState(
+                initialValue = (backgroundPreferences?.bottomBarOpacity?.get() ?: 100) / 100f,
+                backgroundPreferences,
+            ) {
+                backgroundPreferences?.bottomBarOpacity?.changes()?.collect { value = it / 100f }
+            }
+            val parallaxEnabled by androidx.compose.runtime.produceState(
+                initialValue = backgroundPreferences?.parallax?.get() == true,
+                backgroundPreferences,
+            ) {
+                backgroundPreferences?.parallax?.changes()?.collect { value = it }
+            }
+            // KMK <--
             val parallax = remember { mutableStateOf(Offset.Zero) }
             val maxParallax = with(LocalDensity.current) { 80.dp.toPx() }
             val parallaxConnection = remember(parallaxEnabled, maxParallax) {

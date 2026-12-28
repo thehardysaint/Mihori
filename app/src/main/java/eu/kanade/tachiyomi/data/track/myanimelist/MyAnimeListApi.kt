@@ -51,7 +51,10 @@ class MyAnimeListApi(
     ): MALOAuth {
         return withIOContext {
             val formBody: RequestBody = FormBody.Builder()
-                .add("client_id", CLIENT_ID)
+                // KMK -->
+                .add("client_id", effectiveClientId)
+                .apply { effectiveRedirectUrl?.let { add("redirect_uri", it) } }
+                // KMK <--
                 .add("code", authCode)
                 .add("code_verifier", codeVerifier)
                 .add("grant_type", "authorization_code")
@@ -316,6 +319,20 @@ class MyAnimeListApi(
         // Registered under KMK's MAL account
         private const val CLIENT_ID = "2be14959235191ece14eebdc2eea0466"
 
+        // KMK -->
+        /**
+         * Mihori's own MAL OAuth client. Leave empty to use the shared client above, whose
+         * registered redirect is the shared mihon:// scheme (shows an app chooser when other
+         * forks are installed). To enable chooser-free login, register an app at
+         * myanimelist.net/applications with redirect URI mihori://myanimelist-auth and paste
+         * its Client ID here.
+         */
+        private const val MIHORI_CLIENT_ID = ""
+        private const val MIHORI_REDIRECT_URL = "mihori://myanimelist-auth"
+        private val effectiveClientId: String get() = MIHORI_CLIENT_ID.ifBlank { CLIENT_ID }
+        private val effectiveRedirectUrl: String? = MIHORI_REDIRECT_URL.takeIf { MIHORI_CLIENT_ID.isNotBlank() }
+        // KMK <--
+
         private const val BASE_OAUTH_URL = "https://myanimelist.net/v1/oauth2"
         private const val BASE_API_URL = "https://api.myanimelist.net/v2"
 
@@ -331,7 +348,10 @@ class MyAnimeListApi(
          */
         fun authUrl(trackPreferences: TrackPreferences, tracker: MyAnimeList): Uri {
             return "$BASE_OAUTH_URL/authorize".toUri().buildUpon()
-                .appendQueryParameter("client_id", CLIENT_ID)
+                // KMK -->
+                .appendQueryParameter("client_id", effectiveClientId)
+                .apply { effectiveRedirectUrl?.let { appendQueryParameter("redirect_uri", it) } }
+                // KMK <--
                 .appendQueryParameter("code_challenge", newLoginCodeVerifier(trackPreferences, tracker))
                 .appendQueryParameter("response_type", "code")
                 .build()
@@ -345,7 +365,7 @@ class MyAnimeListApi(
 
         fun refreshTokenRequest(oauth: MALOAuth): Request {
             val formBody: RequestBody = FormBody.Builder()
-                .add("client_id", CLIENT_ID)
+                .add("client_id", effectiveClientId)
                 .add("refresh_token", oauth.refreshToken)
                 .add("grant_type", "refresh_token")
                 .build()

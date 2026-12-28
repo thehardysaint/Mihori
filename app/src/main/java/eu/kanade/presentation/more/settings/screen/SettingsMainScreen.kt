@@ -1,7 +1,12 @@
 package eu.kanade.presentation.more.settings.screen
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -21,14 +26,18 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.Sync
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -42,6 +51,9 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import dev.icerock.moko.resources.StringResource
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.presentation.components.AppBarActions
+import eu.kanade.presentation.mihon.components.MihoriCard
+import eu.kanade.presentation.mihon.components.MihoriSectionHeader
+import eu.kanade.presentation.mihon.components.MihoriShapes
 import eu.kanade.presentation.more.settings.screen.about.AboutScreen
 import eu.kanade.presentation.more.settings.screen.diagnostics.SupportDiagnosticsScreen
 import eu.kanade.presentation.more.settings.widget.TextPreferenceWidget
@@ -135,38 +147,118 @@ object SettingsMainScreen : Screen() {
                     state = state,
                     contentPadding = contentPadding,
                 ) {
-                    itemsIndexed(
-                        items = items,
-                        key = { _, item -> "settings-main-${item.hashCode()}" },
-                    ) { index, item ->
-                        val selected = indexSelected == index
-                        var modifier: Modifier = Modifier
-                        var contentColor = LocalContentColor.current
-                        if (twoPane) {
+                    // KMK -->
+                    item(key = "settings-search-pill") {
+                        androidx.compose.material3.Surface(
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            shape = MihoriShapes.Pill,
                             modifier = Modifier
-                                .padding(horizontal = 8.dp)
-                                .clip(RoundedCornerShape(24.dp))
-                                .then(
-                                    if (selected) {
-                                        Modifier.background(MaterialTheme.colorScheme.surfaceVariant)
-                                    } else {
-                                        Modifier
-                                    },
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp)
+                                .clip(MihoriShapes.Pill)
+                                .clickable { navigator.navigate(SettingsSearchScreen(), twoPane) },
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Icon(Icons.Outlined.Search, contentDescription = null)
+                                Text(
+                                    text = stringResource(KMR.strings.settings_search_hint),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
-                            if (selected) {
-                                contentColor = MaterialTheme.colorScheme.onSurfaceVariant
                             }
                         }
-                        CompositionLocalProvider(LocalContentColor provides contentColor) {
-                            TextPreferenceWidget(
-                                modifier = modifier,
-                                title = stringResource(item.titleRes),
-                                subtitle = item.formatSubtitle(),
-                                icon = item.icon,
-                                onPreferenceClick = { navigator.navigate(item.screen, twoPane) },
-                            )
+                    }
+
+                    val sectionDefs = listOf(
+                        KMR.strings.settings_section_reading to listOf(
+                            SettingsAppearanceScreen::class,
+                            SettingsReaderScreen::class,
+                            SettingsDownloadScreen::class,
+                        ),
+                        KMR.strings.settings_section_sync to listOf(
+                            SettingsTrackingScreen::class,
+                            SettingsConnectionScreen::class,
+                        ),
+                        KMR.strings.library_section to listOf(
+                            SettingsLibraryScreen::class,
+                            SettingsBrowseScreen::class,
+                            SettingsDataScreen::class,
+                        ),
+                        KMR.strings.settings_section_system to listOf(
+                            SettingsSecurityScreen::class,
+                            SupportDiagnosticsScreen::class,
+                            SettingsAdvancedScreen::class,
+                            SettingsEhScreen::class,
+                            SettingsMangadexScreen::class,
+                        ),
+                    )
+
+                    sectionDefs.forEach { (titleRes, screenClasses) ->
+                        val sectionItems = items.filter { item -> item.screen::class in screenClasses }
+                        if (sectionItems.isNotEmpty()) {
+                            item(key = "settings-section-${titleRes.hashCode()}") {
+                                MihoriSectionHeader(title = stringResource(titleRes).uppercase())
+                            }
+                            item(key = "settings-card-${titleRes.hashCode()}") {
+                                MihoriCard(
+                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                                ) {
+                                    Column {
+                                        sectionItems.forEachIndexed { index, item ->
+                                            val itemIndex = items.indexOf(item)
+                                            val selected = indexSelected == itemIndex
+                                            var modifier: Modifier = Modifier
+                                            var contentColor = LocalContentColor.current
+                                            if (twoPane) {
+                                                modifier = Modifier
+                                                    .then(
+                                                        if (selected) {
+                                                            Modifier.background(MaterialTheme.colorScheme.surfaceVariant)
+                                                        } else {
+                                                            Modifier
+                                                        },
+                                                    )
+                                                if (selected) {
+                                                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                                }
+                                            }
+                                            CompositionLocalProvider(LocalContentColor provides contentColor) {
+                                                TextPreferenceWidget(
+                                                    modifier = modifier,
+                                                    title = stringResource(item.titleRes),
+                                                    subtitle = item.formatSubtitle(),
+                                                    icon = item.icon,
+                                                    onPreferenceClick = { navigator.navigate(item.screen, twoPane) },
+                                                )
+                                            }
+                                            if (index != sectionItems.lastIndex) {
+                                                HorizontalDivider(modifier = Modifier.padding(start = 72.dp))
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
+
+                    val aboutItem = items.firstOrNull { it.screen is AboutScreen }
+                    if (aboutItem != null) {
+                        item(key = "settings-about-card") {
+                            MihoriCard(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                                TextPreferenceWidget(
+                                    title = stringResource(aboutItem.titleRes),
+                                    subtitle = aboutItem.formatSubtitle(),
+                                    icon = aboutItem.icon,
+                                    onPreferenceClick = { navigator.navigate(aboutItem.screen, twoPane) },
+                                )
+                            }
+                        }
+                    }
+                    // KMK <--
                 }
             },
         )
