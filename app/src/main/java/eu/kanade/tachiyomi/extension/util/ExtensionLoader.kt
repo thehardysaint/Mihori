@@ -74,11 +74,6 @@ internal object ExtensionLoader {
 
     private const val PRIVATE_EXTENSION_EXTENSION = "ext"
 
-    // KMK -->
-    /** Flags for the initial installed-packages scan: enough to read reqFeatures, nothing more. */
-    private const val ENUMERATION_FLAGS = PackageManager.GET_CONFIGURATIONS
-    // KMK <--
-
     private fun getPrivateExtensionDir(context: Context) = ProfileRuntime.current(context).extensionsDir
 
     fun installPrivateExtensionFile(context: Context, file: File): Boolean {
@@ -158,29 +153,9 @@ internal object ExtensionLoader {
         // KMK <--
 
         // KMK -->
-        // Enumerate with configuration flags only (needed for reqFeatures): asking the system
-        // for signatures/metadata of every installed app makes launch take seconds on slow
-        // devices. The few actual extensions are re-fetched with full flags below.
-        val installedPkgs = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            pkgManager.getInstalledPackages(PackageManager.PackageInfoFlags.of(ENUMERATION_FLAGS.toLong()))
-        } else {
-            @Suppress("DEPRECATION")
-            pkgManager.getInstalledPackages(ENUMERATION_FLAGS)
-        }
-
-        val sharedExtPkgs = installedPkgs
-            .asSequence()
-            .filter { isPackageAnExtension(it) }
-            .mapNotNull { candidate ->
-                runCatching { pkgManager.getPackageInfo(candidate.packageName, PACKAGE_FLAGS) }
-                    .getOrNull()
-                    ?.let { ExtensionInfo(packageInfo = it, isShared = true) }
-            }
-            .toList()
-        logcat(LogPriority.INFO) {
-            "Extension enumeration: ${sharedExtPkgs.size} shared packages in " +
-                "${(System.nanoTime() - startedAt) / 1_000_000}ms"
-        }
+        // Private (sandboxed) extensions only: system-installed extension APKs are not scanned
+        // or loaded anymore. This also removes the expensive all-apps package scan at startup.
+        val sharedExtPkgs: List<ExtensionInfo> = emptyList()
         // KMK <--
 
         // KMK -->
@@ -304,20 +279,10 @@ internal object ExtensionLoader {
             null
         }
 
-        val sharedPkg = try {
-            context.packageManager.getPackageInfo(pkgName, PACKAGE_FLAGS)
-                .takeIf { isPackageAnExtension(it) }
-                ?.let {
-                    ExtensionInfo(
-                        packageInfo = it,
-                        isShared = true,
-                    )
-                }
-        } catch (_: PackageManager.NameNotFoundException) {
-            null
-        }
-
-        return selectExtensionPackage(sharedPkg, privatePkg)
+        // KMK -->
+        // Private extensions only (see loadExtensions).
+        return privatePkg
+        // KMK <--
     }
 
     /**

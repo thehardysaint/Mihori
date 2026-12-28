@@ -494,75 +494,18 @@ object SettingsAdvancedScreen : SearchableSettings {
         basePreferences: BasePreferences,
     ): Preference.PreferenceGroup {
         val context = LocalContext.current
-        val uriHandler = LocalUriHandler.current
-        val extensionInstallerPref = basePreferences.extensionInstaller
-        // KMK -->
-        val sandboxExtensions by basePreferences.sandboxExtensions.collectAsState()
-        // KMK <--
-        var shizukuMissing by rememberSaveable { mutableStateOf(false) }
         val trustExtension = remember { Injekt.get<TrustExtension>() }
 
-        if (shizukuMissing) {
-            val dismiss = { shizukuMissing = false }
-            AlertDialog(
-                onDismissRequest = dismiss,
-                title = { Text(text = stringResource(MR.strings.ext_installer_shizuku)) },
-                text = { Text(text = stringResource(MR.strings.ext_installer_shizuku_unavailable_dialog)) },
-                dismissButton = {
-                    TextButton(onClick = dismiss) {
-                        Text(text = stringResource(MR.strings.action_cancel))
-                    }
-                },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            dismiss()
-                            uriHandler.openUri("https://shizuku.rikka.app/download")
-                        },
-                    ) {
-                        Text(text = stringResource(MR.strings.action_ok))
-                    }
-                },
-            )
-        }
         return Preference.PreferenceGroup(
             title = stringResource(MR.strings.label_extensions),
             preferenceItems = persistentListOf(
                 // KMK -->
-                Preference.PreferenceItem.SwitchPreference(
-                    preference = basePreferences.sandboxExtensions,
-                    title = stringResource(KMR.strings.pref_sandbox_extensions),
-                    subtitle = stringResource(KMR.strings.pref_sandbox_extensions_summary),
-                ),
+                // Extensions are always installed privately (sandboxed); there is no chooser.
                 Preference.PreferenceItem.SwitchPreference(
                     preference = basePreferences.autoUpdateExtensions,
                     title = stringResource(KMR.strings.pref_auto_update_extensions),
                     subtitle = stringResource(KMR.strings.pref_auto_update_extensions_summary),
-                    enabled = sandboxExtensions,
                 ),
-                // KMK <--
-                Preference.PreferenceItem.ListPreference(
-                    preference = extensionInstallerPref,
-                    entries = extensionInstallerPref.entries
-                        .associateWith { stringResource(it.titleRes) }
-                        .toImmutableMap(),
-                    title = stringResource(MR.strings.ext_installer_pref),
-                    // KMK -->
-                    enabled = !sandboxExtensions,
-                    // KMK <--
-                    onValueChanged = {
-                        if (it == BasePreferences.ExtensionInstaller.SHIZUKU &&
-                            !context.isShizukuInstalled
-                        ) {
-                            shizukuMissing = true
-                            false
-                        } else {
-                            true
-                        }
-                    },
-                ),
-                // KMK -->
-                Preference.PreferenceItem.InfoPreference(stringResource(KMR.strings.pref_private_installer_warning)),
                 // KMK <--
                 Preference.PreferenceItem.TextPreference(
                     title = stringResource(MR.strings.ext_revoke_trust),
