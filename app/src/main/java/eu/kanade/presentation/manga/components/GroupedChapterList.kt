@@ -227,7 +227,9 @@ private fun GroupedChapterGroup(
                     modifier = Modifier
                         .size(8.dp)
                         .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primary),
+                        // KMK -->
+                        .background(MaterialTheme.colorScheme.onSurface),
+                    // KMK <--
                 )
             } else {
                 Spacer(modifier = Modifier.width(8.dp))
@@ -327,9 +329,11 @@ private fun MihoriSourcePill(text: String, preferred: Boolean = false) {
         modifier = Modifier
             .clip(CircleShape)
             .background(
+                // KMK -->
                 if (preferred) {
-                    MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
+                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.22f)
                 } else {
+                    // KMK <--
                     MaterialTheme.colorScheme.surfaceContainerHigh
                 },
             )
@@ -339,7 +343,9 @@ private fun MihoriSourcePill(text: String, preferred: Boolean = false) {
             text = text,
             style = MaterialTheme.typography.labelSmall,
             color = if (preferred) {
-                MaterialTheme.colorScheme.primary
+                // KMK -->
+                MaterialTheme.colorScheme.onSurface
+                // KMK <--
             } else {
                 MaterialTheme.colorScheme.onSurfaceVariant
             },

@@ -127,7 +127,9 @@ fun MangaChapterListItem(
                             modifier = Modifier
                                 .height(8.dp)
                                 .padding(end = 4.dp),
-                            tint = MaterialTheme.colorScheme.primary,
+                            // KMK -->
+                            tint = MaterialTheme.colorScheme.onSurface,
+                            // KMK <--
                         )
                     }
                     if (bookmark) {
@@ -136,7 +138,9 @@ fun MangaChapterListItem(
                             contentDescription = stringResource(MR.strings.action_filter_bookmarked),
                             modifier = Modifier
                                 .sizeIn(maxHeight = with(LocalDensity.current) { textHeight.toDp() - 2.dp }),
-                            tint = MaterialTheme.colorScheme.primary,
+                            // KMK -->
+                            tint = MaterialTheme.colorScheme.onSurface,
+                            // KMK <--
                         )
                     }
                     Text(
